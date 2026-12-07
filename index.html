@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f1ec"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}body{margin:0}</style>
-<meta name="kal-build" content="1de4ff281f43">
+<meta name="kal-build" content="cb82ac9ce6e3">
 <title>Kalenderkoll</title>
 <script>document.documentElement.classList.add("boot")</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1030,6 +1030,17 @@ body.calfs #k_cal .cgr button b{width:30px;height:21px}
 @media (max-height:520px){body.calfs #k_cal .cgr button b{width:26px;height:18px;border-radius:6px}}
 .nowpill{position:fixed;left:50%;bottom:calc(16px + var(--sab));transform:translateX(-50%);z-index:16;padding:9px 18px;border-radius:999px;background:var(--acc);color:#fff;font-weight:650;font-size:14px;box-shadow:0 8px 22px color-mix(in oklab,var(--acc) 40%,transparent);animation:kin .2s ease}
 .nowpill.hide{display:none}
+/* The see-through new line under a list */
+.mb-c{flex-wrap:wrap}
+.mbnew{order:99;flex:0 0 100%;display:flex;align-items:center;gap:10px;min-height:40px;margin:2px 0 -2px;padding:0 0 0 2px;color:var(--soft);opacity:.5;font:inherit;font-size:15.5px;text-align:left;transition:opacity .15s}
+.mbnew:active{opacity:.8}
+.mbnk{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px dashed currentColor;margin:0 2px 0 6px}
+.mbnk.m-b{width:6px;height:6px;margin:0 9px 0 13px;border:0;background:currentColor}
+.mbnk.m-n{border:0;width:20px;height:auto}.mbnk.m-n::before{content:"+";font-weight:700}
+.mb-c.hid .mbnew{display:none}
+/* No progress bar beside a list's name; only the small count */
+.mbprog::before,.mbprog i{display:none!important}.mbprog{gap:0}
+.mb-c:has(>.mbnew)::after{bottom:46px}
 </style>
 <script src="app-shell.js"></script>
 </head>
@@ -2693,6 +2704,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
    Each new thing can have a "Ta mig dit" button: [page, what to open, [title sv, en], [text sv, en]].
    "n" means there is nowhere in particular to go. */
 var CHANGELOG=[
+{v:"5.5",d:"7 dec 2026",i:[["t","memos",["Ny punkt med ett tryck", "A new point with one tap"],["Under varje lista i Anteckningar finns en genomskinlig rad, ”Ny punkt”. Tryck på den för att lägga till en punkt och skriva direkt. Förloppsstapeln bredvid listans namn är borta så namnet får mer plats; den lilla räknaren (3/5) finns kvar.", "Under every list in Notes there is a see-through line, “New point”. Tap it to add a point and write straight away. The progress bar beside the list's name is gone so the name has more room; the small count (3/5) stays."]]]},
 {v:"5.4",d:"28 nov 2026",i:[["k","",["Hela påsken", "All of Easter"],["Påskens dekoration finns nu från skärtorsdagen till annandag påsk. Byter du tillbaka till Månad från Vecka eller Dag fyller månaden skärmen igen.", "Easter's decoration now runs from Maundy Thursday to Easter Monday. Switching back to Month from Week or Day fills the screen with the month again."]]]},
 {v:"5.3",d:"27 nov 2026",i:[["k","",["Veckovyn: svep och Till idag", "Week view: swipe and To today"],["Veckan följer fingret när du sveper och glider över till nästa vecka, precis som månaden. När du har bläddrat bort finns en ”Till idag”-knapp längst ner.", "The week follows your finger when you swipe and slides over to the next week, just like the month. When you have browsed away there is a “To today” button at the bottom."]]]},
 {v:"5.2",d:"27 nov 2026",i:[["k","",["Rektangel runt dagens datum", "A rectangle around today's date"],["Dagens datum och dagen du har valt markeras med en rundad rektangel i stället för en cirkel, i månaden och veckan.", "Today's date and the day you have chosen are marked with a rounded rectangle instead of a circle, in the month and the week."]]]},
@@ -3282,6 +3294,25 @@ const _renderKV30=renderKV;renderKV=function(){_renderKV30.apply(this,arguments)
    Båda / Oliver / Elin is a small switch right of "Ny händelse" / "Ändra", like Månad / Vecka / Dag,
    with no heading of its own. The chosen one shows its name; the others show only their picture. */
 (()=>{const w=$("es_w"),x=$("es_x");if(!w||!x)return;x.before(w);w.classList.add("esw");const l=$("es_wl");if(l)l.classList.add("hide")})();
+/* ---------- A see-through "Ny punkt" line under every list ----------
+   Under the last point of each list sits a faint line; tapping it adds a new point there and you can write
+   straight away. Enter still works too. The progress bar beside a list's name is gone, so the name has room;
+   the small count (3/5) stays. */
+function ghostPaint(){const body=$("mm_body");if(!body)return;body.querySelectorAll(".mbnew").forEach(g=>g.remove());
+  body.querySelectorAll(":scope>.mb-c").forEach(d=>{const nx=d.nextElementSibling;if(nx&&nx.dataset.t==="c")return;
+    const g=document.createElement("button");g.type="button";g.className="mbnew";g.tabIndex=-1;
+    g.innerHTML=`<span class="mbnk${d.dataset.m?" m-"+d.dataset.m:""}"></span><span>${esc(tx("Ny punkt","New point"))}</span>`;d.appendChild(g)})}
+const _mmProg28=mmProg;mmProg=function(){_mmProg28.apply(this,arguments);ghostPaint()};
+/* The tap goes to the new line itself, never to "close the keyboard first". */
+document.addEventListener("mousedown",e=>{if(e.target.closest("#mm_body .mbnew")){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener("pointerdown",e=>{if(e.target.closest("#mm_body .mbnew"))e.stopPropagation()},true);
+document.addEventListener("click",e=>{const g=e.target.closest("#mm_body .mbnew");if(!g)return;e.preventDefault();e.stopPropagation();
+  const d=g.closest(".mb");g.remove();mmSwallow=false;MMSOFT=false;
+  const n=mmInsert({t:"c",x:"",d:false,...(d.dataset.m?{m:d.dataset.m}:{}),...(d.dataset.f?{f:d.dataset.f}:{})},d,true);
+  const i=n&&n.querySelector(".mbf>input");if(i)i.focus();mmChanged()},true);
+/* While something is being moved the new lines step aside, so every point has its usual height. */
+const _startDrag28=startDrag;startDrag=function(){document.querySelectorAll("#mm_body .mbnew").forEach(g=>g.remove());return _startDrag28.apply(this,arguments)};
+const _drEnd28=drEnd;drEnd=function(){const r=_drEnd28.apply(this,arguments);setTimeout(ghostPaint,0);return r};
 </script>
 
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>

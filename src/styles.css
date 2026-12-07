@@ -1017,3 +1017,14 @@ body.calfs #k_cal .cgr button b{width:30px;height:21px}
 @media (max-height:520px){body.calfs #k_cal .cgr button b{width:26px;height:18px;border-radius:6px}}
 .nowpill{position:fixed;left:50%;bottom:calc(16px + var(--sab));transform:translateX(-50%);z-index:16;padding:9px 18px;border-radius:999px;background:var(--acc);color:#fff;font-weight:650;font-size:14px;box-shadow:0 8px 22px color-mix(in oklab,var(--acc) 40%,transparent);animation:kin .2s ease}
 .nowpill.hide{display:none}
+/* The see-through new line under a list */
+.mb-c{flex-wrap:wrap}
+.mbnew{order:99;flex:0 0 100%;display:flex;align-items:center;gap:10px;min-height:40px;margin:2px 0 -2px;padding:0 0 0 2px;color:var(--soft);opacity:.5;font:inherit;font-size:15.5px;text-align:left;transition:opacity .15s}
+.mbnew:active{opacity:.8}
+.mbnk{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px dashed currentColor;margin:0 2px 0 6px}
+.mbnk.m-b{width:6px;height:6px;margin:0 9px 0 13px;border:0;background:currentColor}
+.mbnk.m-n{border:0;width:20px;height:auto}.mbnk.m-n::before{content:"+";font-weight:700}
+.mb-c.hid .mbnew{display:none}
+/* No progress bar beside a list's name; only the small count */
+.mbprog::before,.mbprog i{display:none!important}.mbprog{gap:0}
+.mb-c:has(>.mbnew)::after{bottom:46px}
