@@ -1063,3 +1063,84 @@ body.calfs #k_cal .cgr button b{width:30px;height:21px}
 .mb-i.pick>.mbx{display:none}
 .mbib{max-width:calc(100% - 12px);flex-wrap:nowrap;overflow:hidden}
 .mbib button.arm{background:var(--red)}
+
+/* ---------- Notes, round 5 ---------- */
+/* Sub-points */
+.mb-c[data-in="1"]>.mbck,.mb-c[data-in="1"]>.mbmk{margin-left:26px}.mb-c[data-in="2"]>.mbck,.mb-c[data-in="2"]>.mbmk{margin-left:52px}
+.mb-c[data-in="1"] .mbds,.mb-c[data-in="1"]>.mbcm{margin-left:60px}.mb-c[data-in="2"] .mbds,.mb-c[data-in="2"]>.mbcm{margin-left:86px}
+/* Quantity, who, date, comment */
+.mbqt{display:none;flex:none;width:58px;border:0;border-radius:9px;padding:5px 7px;background:var(--fill);font:inherit;font-size:14px;color:var(--ink);text-align:center;outline:none}
+.mb-c.showq .mbqt{display:block}.mb-c.showq .mbqt:placeholder-shown{background:transparent;border:1px dashed var(--rule)}.mb-c.done .mbqt{color:var(--soft);text-decoration:line-through}
+.mbch{flex:none;display:inline-flex;align-items:center;gap:5px}
+.mbdue{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:8px;background:color-mix(in oklab,var(--acc) 12%,transparent);color:var(--acc);font-size:12.5px;font-weight:600;white-space:nowrap}
+.mbdue svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}.mbdue.now{background:var(--acc);color:#fff}.mbdue.late{background:color-mix(in oklab,var(--red) 14%,transparent);color:var(--red)}
+.mb-c.done .mbdue{background:var(--fill);color:var(--soft)}
+.mbwdo{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--wc);color:#fff;font-size:12px;font-weight:700}
+.mbcm{flex:0 0 calc(100% - 34px);display:flex;align-items:flex-start;gap:6px;margin:-2px 0 6px 34px;padding:6px 10px;border-radius:4px 12px 12px 12px;background:color-mix(in oklab,var(--wc) 10%,var(--card));border:1px solid color-mix(in oklab,var(--wc) 24%,transparent);font-size:13.5px;line-height:1.35;color:var(--ink);text-align:left}
+.mbcm svg{flex:none;width:15px;height:15px;margin-top:1px;stroke:var(--wc);fill:none;stroke-width:1.8}.mbcm b{font-weight:600;color:var(--wc)}
+.mb-c.hdn{display:none!important}
+.mbhid{flex:none;height:24px;padding:0 9px;border-radius:12px;background:var(--fill);color:var(--soft);font-size:12px;white-space:nowrap}
+/* Swipe to remove */
+.mb-c.swp{position:relative;z-index:2;background:var(--card);touch-action:pan-y}
+.mb-c.swp::before{content:"";position:absolute;top:0;bottom:0;left:100%;width:100vw;background:color-mix(in oklab,var(--red) 30%,transparent);transition:background .15s}
+.mb-c.swgo::before{background:var(--red)}
+.mb-c{touch-action:pan-y}
+.mbflash{animation:mbflash 1.5s ease}
+@keyframes mbflash{0%,60%{background:color-mix(in oklab,var(--acc) 18%,transparent)}100%{background:transparent}}
+/* The Lista menu: this point */
+.mmit5{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px}
+.mmit5 button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:12px;background:var(--fill);color:var(--ink);font-size:12px;line-height:1.15;text-align:center}
+.mmit5 button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}.mmit5 button.bad{color:var(--red)}
+.mmlst p b{color:var(--ink);font-weight:600}
+.mmunt{display:flex;align-items:center;gap:10px;width:100%;padding:11px 4px;font-size:15px;color:var(--acc);text-align:left}
+.mmunt svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9}
+/* Undo and redo */
+.mmur:disabled{opacity:.3}
+/* Who is here */
+.mmhere{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:12.5px;color:var(--wc);font-weight:600}
+.mmhere i{width:8px;height:8px;border-radius:50%;background:var(--wc);box-shadow:0 0 0 3px color-mix(in oklab,var(--wc) 25%,transparent)}
+.mmevl{display:inline-flex;align-items:center;gap:5px;margin:6px 6px 0 0;height:26px;padding:0 10px;border-radius:13px;background:color-mix(in oklab,var(--acc) 11%,transparent);color:var(--acc);font-size:12.5px;font-weight:600;vertical-align:middle}
+.mmevl svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+/* Templates */
+.mmtpl{margin:0 0 12px}.mmtpl p{margin:0 0 8px;font-size:12.5px;color:var(--soft)}
+.mmtpl div{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.mmtpl div::-webkit-scrollbar{display:none}
+.mmtpl button{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:18px;background:var(--card);border:1px solid var(--rule);color:var(--ink);font-size:14px;white-space:nowrap}
+/* The event window: the linked note */
+.esmm{position:relative;margin:14px 0 4px}
+.esmma,.esmmc{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 12px;border-radius:14px;border:1px dashed var(--rule);color:var(--acc);font-size:15px;text-align:left}
+.esmmc{border-style:solid;background:var(--card);color:var(--ink);padding-right:48px}.esmmc span{flex:1;min-width:0}.esmmc small{display:block;font-size:12px;color:var(--soft)}.esmmc b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.esmmc em{font-style:normal;color:var(--acc);font-size:14px;font-weight:600}
+.esmma svg,.esmmc svg{flex:none;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.esmmx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;color:var(--soft);font-size:20px}
+.evmm{display:inline-block;width:13px;height:13px;margin-left:6px;vertical-align:-1px;background:currentColor;opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M7 3.5h7.5L19 8v11.5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z'/%3E%3Cpath d='M9 12.5h6M9 16h4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M7 3.5h7.5L19 8v11.5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z'/%3E%3Cpath d='M9 12.5h6M9 16h4'/%3E%3C/svg%3E") center/contain no-repeat}
+/* The day: points from notes */
+.dsmm{margin-top:10px}.dsmm p{margin:0 0 6px;font-size:12.5px;color:var(--soft);font-weight:600}
+.dsmmi{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:12px;background:var(--fill);text-align:left;margin-top:6px}
+.dsmmi i{flex:none;width:18px;height:18px;border-radius:6px;border:2px solid var(--acc)}.dsmmi.done i{background:var(--acc)}.dsmmi.done b{text-decoration:line-through;color:var(--soft)}
+.dsmmi span{flex:1;min-width:0}.dsmmi b{display:block;font-weight:600;color:var(--ink)}.dsmmi small{display:block;font-size:12.5px;color:var(--soft)}
+/* Pictures: caption and crop */
+.mbcap{display:none;width:100%;margin:6px 0 0;border:0;background:none;padding:2px 4px;font:inherit;font-size:13.5px;color:var(--soft);text-align:center;outline:none}
+.mb-i.pick .mbcap,.mbcap:not(:placeholder-shown),.mbcap:focus{display:block}
+.mb-i[data-al="l"] .mbcap{text-align:left}.mb-i[data-al="r"] .mbcap{text-align:right}
+.mb-i[data-ar] .mbim img{width:100%;object-fit:cover}.mb-i[data-ar="1"] .mbim img{aspect-ratio:1}.mb-i[data-ar="43"] .mbim img{aspect-ratio:4/3}.mb-i[data-ar="169"] .mbim img{aspect-ratio:16/9}
+.mvdel{position:absolute;left:50%;bottom:calc(80px + var(--sab));transform:translateX(-50%);min-height:42px;padding:0 18px;background:rgba(255,255,255,.14);color:#fff}
+/* Links: icon and name */
+.mblf{position:relative;overflow:hidden}.mblf img{position:absolute;inset:7px;width:24px;height:24px;object-fit:contain;background:var(--card);border-radius:5px}
+.mblf:has(img){background:var(--card);border:1px solid var(--rule)}
+.mb-l .mbl{padding-right:84px}.mblte{position:absolute;top:50%;right:44px;transform:translateY(-50%);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--fill);color:var(--soft)}
+.mblte svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.9}
+/* "Skriv något…" only where you are, or on the last line */
+#mm_body>.mb-p:not([data-s]):not(:last-child):not(:focus-within) textarea::placeholder{color:transparent}
+/* Nothing under 12px in notes */
+.mmtags i,.tocp p,.mmdd small,.mmfch,.mmtagf button small{font-size:12px}.mmdd span{font-size:12px}.mbwho{font-size:12px;width:22px;height:22px}
+/* Anteckningar has its own page; Att göra shows only tasks */
+body.nview #t_main,body.tview #t_memos{display:none}
+.mmmore{margin:6px 0 2px;border-top:1px solid var(--rule)}
+.mmmore summary{display:flex;align-items:center;gap:10px;padding:11px 4px;cursor:pointer;list-style:none}.mmmore summary::-webkit-details-marker{display:none}
+.mmmore summary span{flex:1}.mmmore summary b{display:block;font-size:15px}.mmmore summary small{display:block;font-size:12.5px;color:var(--soft)}
+.mmmore summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);transition:transform .2s;margin-right:6px}
+.mmmore[open] summary::after{transform:rotate(-135deg)}
+.mb-c.showq:not(:focus-within) .mbqt:placeholder-shown{display:none}
+.mb-c.showq .mbqt:placeholder-shown{border:1px dashed var(--rule);background:transparent}
+.mmhint{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:color-mix(in oklab,var(--acc) 9%,var(--card));border:1px solid color-mix(in oklab,var(--acc) 20%,transparent);font-size:13.5px;line-height:1.4;color:var(--ink)}
+.mmhint span{flex:1}.mmhint b{color:var(--acc)}.mmhint button{flex:none;height:30px;padding:0 12px;border-radius:15px;background:var(--acc);color:#fff;font-size:13px;font-weight:600}
+#mm_lst{max-height:min(64vh,calc(100dvh - 200px - var(--sat) - var(--sab)));overflow-y:auto;overscroll-behavior:contain}

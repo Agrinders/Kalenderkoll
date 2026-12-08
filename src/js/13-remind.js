@@ -11,6 +11,7 @@ function remSched(){const N=NATIVE()&&Capacitor.Plugins&&Capacitor.Plugins.Local
     if(at<now+5000)continue;
     const when=e.t?(e.rm===0?tx("Nu","Now"):e.rm===1440?tx("Imorgon ","Tomorrow ")+e.t:tx(`Om ${e.rm===60?"1 timme":e.rm+" min"}`,`In ${e.rm===60?"1 hour":e.rm+" min"}`)+" · "+e.t+(e.t2&&e.t2!==e.t?"–"+e.t2:"")):(e.rm===1440?tx("Imorgon","Tomorrow"):tx("Idag","Today"));
     L.push({id:remId(e.id+"@"+o.s),title:(e.ic?"":"")+e.n,body:when+(e.pl?" · "+e.pl:""),schedule:{at:new Date(at),allowWhileIdle:true},extra:{d:nd(o.s),ev:e.id}})}
+  if(typeof itemRems==="function")try{L.push(...itemRems(now))}catch(e){}
   L.sort((a,b)=>a.schedule.at-b.schedule.at);const keep=L.slice(0,60);
   let old=[];try{old=JSON.parse(localStorage.getItem("kalenderkoll.rems")||"[]")}catch(e){}
   const ids=new Set(keep.map(x=>x.id)),gone=old.filter(i=>!ids.has(i));

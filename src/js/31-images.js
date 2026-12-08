@@ -3,8 +3,9 @@
    very top of the note, or one under the other. A single picture is tapped to choose it: then it can be made smaller
    or larger with the corner handle and placed left, centre or right. Tapping a chosen picture shows it large. */
 function imgPrep(f){return new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{const max=1400,k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-    let q=.8,data=c.toDataURL("image/jpeg",q);while(data.length>850000&&q>.4){q-=.12;data=c.toDataURL("image/jpeg",q)}
+  im.onload=()=>{const max=2200,k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    let q=.85,data=c.toDataURL("image/jpeg",q);while(data.length>900000&&q>.5){q-=.1;data=c.toDataURL("image/jpeg",q)}
+    if(data.length>900000){const k2=Math.sqrt(850000/data.length),c2=document.createElement("canvas");c2.width=Math.round(c.width*k2);c2.height=Math.round(c.height*k2);c2.getContext("2d").drawImage(c,0,0,c2.width,c2.height);data=c2.toDataURL("image/jpeg",.8)}
     if(data.length>950000){res(null);return}const id=newId()+Math.random().toString(36).slice(2,4);MIMG[id]=data;put("mimg_"+id,{kind:"mimg",id,memo:MM.id,data,at:Date.now()});res(id)};
   im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u})}
 async function mmAddMany(F){const at=mmCur()||mmLast;toast(tx("Förbereder bilderna…","Preparing the pictures…"),1500);
