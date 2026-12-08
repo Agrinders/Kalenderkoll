@@ -75,7 +75,7 @@ await step('notes: write, to-do list, link, picture; partner sees it',async()=>{
   return types});
 await step('notes: headings, colour and named lists',async()=>{await A1.evaluate(()=>go('t'));await A1.click('#mm_new');await w(A1,400);await A1.fill('#mm_ti','Helgen');
   await tap(A1,'#mm_body .mb-p textarea');await A1.keyboard.type('Lördag');await A1.click('#mm_aa');await A1.click('[data-sub="s"]');await A1.click('[data-fs="h2"]');await A1.click('[data-fk="r"]');await A1.click('#mm_aa');await tap(A1,'#mm_body .mb-h2 textarea');await A1.keyboard.press('End');await A1.keyboard.press('Enter');await A1.keyboard.type('Sovmorgon');
-  await A1.click('#mm_chk');await A1.click('[data-lk="named"]');await A1.keyboard.type('Handla');await A1.keyboard.press('Enter');await A1.keyboard.type('Mjölk');await A1.keyboard.press('Enter');await A1.keyboard.type('Ägg');
+  await A1.click('#mm_chk');await A1.click('[data-lk="named"]');await w(A1,250);await A1.keyboard.type('Handla');await A1.keyboard.press('Enter');await A1.keyboard.type('Mjölk');await A1.keyboard.press('Enter');await A1.keyboard.type('Ägg');
   await tap(A1,'#mm_body .mb-c .mbck');await w(A1,100);const pr=await A1.evaluate(()=>document.querySelector('#mm_body .mb-lh em').textContent);
   await A1.click('#mm_back');await w(A1,900);const m=await A1.evaluate(()=>MEMOS.find(x=>x.ti==='Helgen'));need(m,'not saved');
   const h=m.bl.find(b=>b.s==='h2'),lh=m.bl.find(b=>b.t==='lh'),cs=m.bl.filter(b=>b.t==='c');
@@ -171,7 +171,7 @@ await step('notes: the bottom bar only opens the keyboard for something new to w
   await tap(A1,'#mm_body [data-b="a"] form input');await A1.evaluate(()=>document.activeElement.blur());
   await A1.click('#mm_aa');await A1.click('[data-fk="g"]');const k1=await kb();await A1.click('#mm_sy');await A1.click('[data-sym="❤️"]');const k2=await kb()&&await A1.evaluate(()=>document.activeElement.closest('.mb').dataset.b==='a');
   await A1.click('#mm_chk');await A1.click('[data-lk="b"]');const k3=await kb();
-  await A1.click('#mm_chk');await A1.click('[data-lk="named"]');const k4=await kb();await A1.click('#mm_back');await w(A1,600);
+  await A1.click('#mm_chk');await A1.click('[data-lk="named"]');await w(A1,250);const k4=await A1.evaluate(()=>document.activeElement.id==='nl_n');await A1.click('#sc_no');await w(A1,200);await A1.click('#mm_back');await w(A1,600);
   need(!k1&&!k2&&!k3&&k4,'keyboard '+[k1,k2,k3,k4]);return[k1,k2,k3,k4]});
 await step('notes: who ticked, who is writing, and a notice when the partner changes a list',async()=>{await A1.evaluate(()=>{const now=Date.now(),m={id:'tog',ti:'Inför resan',bl:[{t:'lh',x:'Packa',b:'h'},{t:'c',x:'Pass',d:false,b:'c1'},{t:'c',x:'Laddare',d:false,b:'c2'}],at:now,up:now,by:'a',ub:'a'};MEMOS.push(m);put('memo_tog',memoDoc(m));go('t')});
   need(await waitFor(B1,()=>MEMOS.some(m=>m.id==='tog')),'B did not get it');await B1.evaluate(()=>{go('t');openMM('tog')});await w(B1,500);await B1.click('#mm_body [data-b="c1"] .mbck');await w(B1,1300);
@@ -211,7 +211,7 @@ await step('notes: the line with the cursor keeps it while using the bottom bar;
   await A1.click('#mm_aa');await A1.click('#mm_fmt [data-wr="**"]');const t3=await A1.evaluate(()=>{const i=document.activeElement;return[i.value,i.value.slice(i.selectionStart,i.selectionEnd),!!document.querySelector('#mm_body [data-b="b"] .mbio .rb')]});await A1.click('#mm_aa');
   need(/^\*\*...\*\*/.test(t3[0])&&t3[1].length===3&&t3[2],'bold on marked words in a list point '+t3);need(t2==='g','colour on the tapped line '+t2);
   await A1.click('#mm_back');await w(A1,500);need(s1,'selection lost at Aa');need(s2[0]==='Köp {r|mjölk} idag'&&s2[1]==='mjölk'&&s2[2],'colour on selection '+s2);
-  need(k0&&k1&&k2&&k3&&k4,'the line keeps the cursor '+[k0,k1,k2,k3,k4,k5]);need(col==='b','colour '+col);need(r[0]&&r[1]===done0,'menu '+r);return[k0,k1,k2,k3,k4,k5,col,r]});
+  need(k0&&k1&&k2&&k3&&!k4,'the line keeps the cursor (Lista puts the keyboard away) '+[k0,k1,k2,k3,k4,k5]);need(col==='b','colour '+col);need(r[0]&&r[1]===done0,'menu '+r);return[k0,k1,k2,k3,k4,k5,col,r]});
 await step('a reinstalled phone gets everything back from a backup file',async()=>{const bk=await A1.evaluate(()=>backupText());const D1=await phone();await D1.goto(base);await waitFor(D1,()=>KK.mode!=='starting');await waitFor(D1,()=>cs.classList.contains('on'));
   need(await D1.evaluate(()=>!cs_rs.classList.contains('hide')),'no restore button on the welcome sheet');
   await D1.setInputFiles('#bk_in',{name:'Kalenderkoll-sakerhetskopia.json',mimeType:'application/json',buffer:Buffer.from(bk)});await w(D1);need(await D1.evaluate(()=>modal.classList.contains('on')),'did not ask');

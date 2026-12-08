@@ -1028,3 +1028,8 @@ body.calfs #k_cal .cgr button b{width:30px;height:21px}
 /* No progress bar beside a list's name; only the small count */
 .mbprog::before,.mbprog i{display:none!important}.mbprog{gap:0}
 .mb-c:has(>.mbnew)::after{bottom:46px}
+/* The new-list window */
+.nlname{width:100%;margin:4px 0 12px;font-size:17px}
+.seg.nlk{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:10px}
+.nlf{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.nlf .mmsw{width:100%}

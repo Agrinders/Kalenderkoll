@@ -38,7 +38,7 @@ const _lst3=mmLst;mmLst=function(open){_lst3(open);const f=$("mm_lst");if(f.hidd
   f.insertAdjacentHTML("beforeend",`<p>${tx("I den här listan","In this list")}</p>${sw("od",tx("Beskrivning under punkterna","Description under the points"),tx("En rad för detaljer under varje punkt","A line for details under each point"))}${sw("op",tx("Kostnad och summa","Cost and total"),tx("Ett belopp på varje punkt och summan för listan","An amount on each point and the list's total"))}`)};
 $("mm_lst").addEventListener("click",e=>{const b=e.target.closest("[data-flag]");if(!b)return;const d=mmTarget(),F=flagHolder(d);if(!F)return;const k=b.dataset.flag;
   if(F.dataset[k])delete F.dataset[k];else F.dataset[k]="1";b.classList.toggle("on",!!F.dataset[k]);F._sig="";mmChanged();itemsPaint();
-  if(F.dataset[k]){const G=F.dataset.t==="lh"?itemsOf(F):mmGroup(F),first=G[0];if(first)setTimeout(()=>{const t=first.querySelector(k==="op"?".mbpr":".mbds");if(t)t.focus()},60)}});
+});
 /* Search, copy and the saved files include descriptions and costs. */
 const _plain3=mmPlain;mmPlain=function(){const bl=mmRead(),lines=[];let n=0;const ti=$("mm_ti").value.trim();if(ti)lines.push(ti);
   bl.forEach(b=>{if(b.t!=="c")n=0;if(b.t==="p")lines.push(richPlain(b.x));else if(b.t==="lh")lines.push("","",b.x+":");else if(b.t==="c"){lines.push((b.m==="b"?"• ":b.m==="n"?(++n)+". ":(b.d?"☑ ":"☐ "))+richPlain(b.x)+(b.pr!==undefined?" – "+fmtKr(b.pr):""));if(b.ds)lines.push("   "+b.ds.replace(/\n/g,"\n   "))}else if(b.t==="l")lines.push(b.u)});
@@ -52,6 +52,7 @@ let mmSwallow=false;
 $("mm_w").addEventListener("mousedown",e=>{const a=document.activeElement,w=$("mm_w");
   if(!a||!w.contains(a)||!(a.tagName==="INPUT"||a.tagName==="TEXTAREA"))return;
   const t=e.target;if(t===a||(a.contains&&a.contains(t)))return;
+  const own=a.closest("#mm_body>.mb");if(own&&own.contains(t))return;
   if(!t.closest("input,textarea,.mbv,#mm_tail,.mmti"))return;
   e.preventDefault();e.stopPropagation();a.blur();mmSwallow=true;setTimeout(()=>{mmSwallow=false},600)},true);
 $("mm_w").addEventListener("click",e=>{if(!mmSwallow)return;mmSwallow=false;e.preventDefault();e.stopPropagation()},true);

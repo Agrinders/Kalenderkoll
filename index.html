@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f1ec"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}body{margin:0}</style>
-<meta name="kal-build" content="cb82ac9ce6e3">
+<meta name="kal-build" content="2c007ae71f97">
 <title>Kalenderkoll</title>
 <script>document.documentElement.classList.add("boot")</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1041,6 +1041,11 @@ body.calfs #k_cal .cgr button b{width:30px;height:21px}
 /* No progress bar beside a list's name; only the small count */
 .mbprog::before,.mbprog i{display:none!important}.mbprog{gap:0}
 .mb-c:has(>.mbnew)::after{bottom:46px}
+/* The new-list window */
+.nlname{width:100%;margin:4px 0 12px;font-size:17px}
+.seg.nlk{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:10px}
+.nlf{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.nlf .mmsw{width:100%}
 </style>
 <script src="app-shell.js"></script>
 </head>
@@ -2704,6 +2709,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
    Each new thing can have a "Ta mig dit" button: [page, what to open, [title sv, en], [text sv, en]].
    "n" means there is nowhere in particular to go. */
 var CHANGELOG=[
+{v:"5.6",d:"8 dec 2026",i:[["t","memos",["Lista utan tangentbord", "List without the keyboard"],["Knappen Lista lägger ner tangentbordet, och det kommer inte upp igen när menyn stängs. ”Ny lista med rubrik” öppnar ett litet fönster där du väljer namn, sort och om listan ska ha beskrivning och kostnad med summa. Inom en punkt kan du hoppa mellan namn, pris och beskrivning utan att tangentbordet stängs; trycker du på en annan punkt stängs det först.", "The List button puts the keyboard away, and it does not come back when the menu closes. “New list with a name” opens a small window where you choose the name, the kind and whether the list has descriptions and cost with a total. Within a point you can move between name, price and description without the keyboard closing; tapping another point closes it first."]]]},
 {v:"5.5",d:"7 dec 2026",i:[["t","memos",["Ny punkt med ett tryck", "A new point with one tap"],["Under varje lista i Anteckningar finns en genomskinlig rad, ”Ny punkt”. Tryck på den för att lägga till en punkt och skriva direkt. Förloppsstapeln bredvid listans namn är borta så namnet får mer plats; den lilla räknaren (3/5) finns kvar.", "Under every list in Notes there is a see-through line, “New point”. Tap it to add a point and write straight away. The progress bar beside the list's name is gone so the name has more room; the small count (3/5) stays."]]]},
 {v:"5.4",d:"28 nov 2026",i:[["k","",["Hela påsken", "All of Easter"],["Påskens dekoration finns nu från skärtorsdagen till annandag påsk. Byter du tillbaka till Månad från Vecka eller Dag fyller månaden skärmen igen.", "Easter's decoration now runs from Maundy Thursday to Easter Monday. Switching back to Month from Week or Day fills the screen with the month again."]]]},
 {v:"5.3",d:"27 nov 2026",i:[["k","",["Veckovyn: svep och Till idag", "Week view: swipe and To today"],["Veckan följer fingret när du sveper och glider över till nästa vecka, precis som månaden. När du har bläddrat bort finns en ”Till idag”-knapp längst ner.", "The week follows your finger when you swipe and slides over to the next week, just like the month. When you have browsed away there is a “To today” button at the bottom."]]]},
@@ -2800,7 +2806,7 @@ const _lst3=mmLst;mmLst=function(open){_lst3(open);const f=$("mm_lst");if(f.hidd
   f.insertAdjacentHTML("beforeend",`<p>${tx("I den här listan","In this list")}</p>${sw("od",tx("Beskrivning under punkterna","Description under the points"),tx("En rad för detaljer under varje punkt","A line for details under each point"))}${sw("op",tx("Kostnad och summa","Cost and total"),tx("Ett belopp på varje punkt och summan för listan","An amount on each point and the list's total"))}`)};
 $("mm_lst").addEventListener("click",e=>{const b=e.target.closest("[data-flag]");if(!b)return;const d=mmTarget(),F=flagHolder(d);if(!F)return;const k=b.dataset.flag;
   if(F.dataset[k])delete F.dataset[k];else F.dataset[k]="1";b.classList.toggle("on",!!F.dataset[k]);F._sig="";mmChanged();itemsPaint();
-  if(F.dataset[k]){const G=F.dataset.t==="lh"?itemsOf(F):mmGroup(F),first=G[0];if(first)setTimeout(()=>{const t=first.querySelector(k==="op"?".mbpr":".mbds");if(t)t.focus()},60)}});
+});
 /* Search, copy and the saved files include descriptions and costs. */
 const _plain3=mmPlain;mmPlain=function(){const bl=mmRead(),lines=[];let n=0;const ti=$("mm_ti").value.trim();if(ti)lines.push(ti);
   bl.forEach(b=>{if(b.t!=="c")n=0;if(b.t==="p")lines.push(richPlain(b.x));else if(b.t==="lh")lines.push("","",b.x+":");else if(b.t==="c"){lines.push((b.m==="b"?"• ":b.m==="n"?(++n)+". ":(b.d?"☑ ":"☐ "))+richPlain(b.x)+(b.pr!==undefined?" – "+fmtKr(b.pr):""));if(b.ds)lines.push("   "+b.ds.replace(/\n/g,"\n   "))}else if(b.t==="l")lines.push(b.u)});
@@ -2814,6 +2820,7 @@ let mmSwallow=false;
 $("mm_w").addEventListener("mousedown",e=>{const a=document.activeElement,w=$("mm_w");
   if(!a||!w.contains(a)||!(a.tagName==="INPUT"||a.tagName==="TEXTAREA"))return;
   const t=e.target;if(t===a||(a.contains&&a.contains(t)))return;
+  const own=a.closest("#mm_body>.mb");if(own&&own.contains(t))return;
   if(!t.closest("input,textarea,.mbv,#mm_tail,.mmti"))return;
   e.preventDefault();e.stopPropagation();a.blur();mmSwallow=true;setTimeout(()=>{mmSwallow=false},600)},true);
 $("mm_w").addEventListener("click",e=>{if(!mmSwallow)return;mmSwallow=false;e.preventDefault();e.stopPropagation()},true);
@@ -3110,7 +3117,7 @@ document.addEventListener("selectionchange",()=>{const a=document.activeElement;
   else if(LSEL&&LSEL.el===a&&LSEL.alive){LSEL.alive=false;LSEL.tc=Date.now()}});
 function selKeep(){const a=mmKbField();
   if(a&&a.selectionStart!==a.selectionEnd)return{el:a,s:a.selectionStart,e:a.selectionEnd};
-  if(LSEL&&LSEL.el.isConnected&&(!a||a===LSEL.el)&&(LSEL.alive||Date.now()-LSEL.tc<1500))return{el:LSEL.el,s:LSEL.s,e:LSEL.e};
+  if(LSEL&&LSEL.el.isConnected&&((a===LSEL.el&&(LSEL.alive||Date.now()-LSEL.tc<1500))||(!a&&Date.now()-LSEL.tc<700)))return{el:LSEL.el,s:LSEL.s,e:LSEL.e};
   return null}
 /* After the button has done its work, the marking is shown again where it now is. */
 function selBack(){const H=SELHOLD;SELHOLD=null;if(!H)return;const m=mmSel&&mmSel.el===H.el?mmSel:H,t=H.el;if(!t.isConnected)return;
@@ -3140,6 +3147,7 @@ $("mm_body").addEventListener("focusout",e=>{if(e.target.tagName==="INPUT"){cons
 $("mm_body").addEventListener("scroll",e=>{const t=e.target;if(t.tagName==="INPUT"){const o=t.parentElement.querySelector(".mbio");if(o)o.scrollLeft=t.scrollLeft}},true);
 document.addEventListener("selectionchange",()=>{const a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.parentElement&&a.parentElement.classList.contains("mbf")){const o=a.parentElement.querySelector(".mbio");if(o)o.scrollLeft=a.scrollLeft}});
 ["mm_fmt","mm_lst"].forEach(id=>$(id).addEventListener("click",()=>requestAnimationFrame(()=>document.querySelectorAll("#mm_body .mb-c.richi").forEach(inPaint))));
+document.addEventListener("focusout",e=>{if(LSEL&&e.target===LSEL.el){LSEL.alive=false;LSEL.tc=Date.now()}},true);
 /* ---------- The month on the whole screen ----------
    A button in the month's heading opens the month over the whole screen: no top bar, no tab bar,
    every day as large as the screen allows and as many events in each day as fit. Swipe for the next month,
@@ -3299,7 +3307,7 @@ const _renderKV30=renderKV;renderKV=function(){_renderKV30.apply(this,arguments)
    straight away. Enter still works too. The progress bar beside a list's name is gone, so the name has room;
    the small count (3/5) stays. */
 function ghostPaint(){const body=$("mm_body");if(!body)return;body.querySelectorAll(".mbnew").forEach(g=>g.remove());
-  body.querySelectorAll(":scope>.mb-c").forEach(d=>{const nx=d.nextElementSibling;if(nx&&nx.dataset.t==="c")return;
+  body.querySelectorAll(":scope>.mb-c").forEach(d=>{const nx=d.nextElementSibling;if(nx&&nx.dataset.t==="c")return;const own=d.querySelector(".mbf>input");if(own&&!own.value.trim())return;
     const g=document.createElement("button");g.type="button";g.className="mbnew";g.tabIndex=-1;
     g.innerHTML=`<span class="mbnk${d.dataset.m?" m-"+d.dataset.m:""}"></span><span>${esc(tx("Ny punkt","New point"))}</span>`;d.appendChild(g)})}
 const _mmProg28=mmProg;mmProg=function(){_mmProg28.apply(this,arguments);ghostPaint()};
@@ -3313,6 +3321,41 @@ document.addEventListener("click",e=>{const g=e.target.closest("#mm_body .mbnew"
 /* While something is being moved the new lines step aside, so every point has its usual height. */
 const _startDrag28=startDrag;startDrag=function(){document.querySelectorAll("#mm_body .mbnew").forEach(g=>g.remove());return _startDrag28.apply(this,arguments)};
 const _drEnd28=drEnd;drEnd=function(){const r=_drEnd28.apply(this,arguments);setTimeout(ghostPaint,0);return r};
+let GHT=0;$("mm_body").addEventListener("input",e=>{if(e.target.matches(".mbf>input")){clearTimeout(GHT);GHT=setTimeout(ghostPaint,150)}});
+/* ---------- Lista: the keyboard goes down, a new list is set up in one go ----------
+   Tapping Lista puts the keyboard away (and it stays away when the menu closes). Choosing a list kind for a line
+   does not bring it back; tap the line to write. "Ny lista med rubrik" opens a small window where the name, the
+   kind and the extras (description, cost and total) are chosen at once. */
+$("mm_chk").addEventListener("click",()=>{SELHOLD=null;const a=mmKbField();if(a)a.blur();MMKB=false});
+/* Changing the kind of a list that already exists keeps the keyboard away; turning a line into a new list
+   gives that line the cursor, so you can write the first point straight away. */
+let WASLIST=false;$("mm_lst").addEventListener("click",e=>{const d=mmTarget();WASLIST=!!(d&&(d.dataset.t==="c"||d.dataset.t==="lh")&&mmGroup(d).length)},true);
+$("mm_lst").addEventListener("click",e=>{const b=e.target.closest("[data-lk]");if(!b||b.dataset.lk==="named"||!WASLIST)return;setTimeout(()=>{const a=mmKbField();if(a)a.blur()},0)});
+/* The new-list window */
+$("mm_lst").addEventListener("click",e=>{const b=e.target.closest('[data-lk="named"]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();
+  const at=mmTarget();mmLst(false);newListAsk(at)},true);
+function newListAsk(at){const st={k:"c",od:false,op:false};
+  const sw=(k,l,sub)=>`<button type="button" class="mmsw" data-nlf="${k}"><span><b>${l}</b><small>${sub}</small></span><i></i></button>`;
+  const kinds=[["c",tx("Bockar","Ticks")],["b",tx("Punkter","Bullets")],["n",tx("Nummer","Numbers")]];
+  askOpts(tx("Ny lista","New list"),"",[]).then(v=>{if(v!=="ok")return;
+    const name=(document.getElementById("nl_n")||{value:""}).value;makeNamedList(at,name,st)});
+  $("sc_o").innerHTML=`<input id="nl_n" class="field nlname" type="text" maxlength="200" placeholder="${esc(tx("Listans namn","List name"))}" enterkeyhint="done">
+    <div class="seg nlk">${kinds.map(([v,l])=>`<button type="button" data-nlk="${v}" class="${v==="c"?"on":""}">${l}</button>`).join("")}</div>
+    <div class="nlf">${sw("od",tx("Beskrivning under punkterna","Description under the points"),tx("En rad för detaljer under varje punkt","A line for details under each point"))}${sw("op",tx("Kostnad och summa","Cost and total"),tx("Ett belopp på varje punkt och summan för listan","An amount on each point and the list's total"))}</div>
+    <button type="button" class="btn wide" data-sco="ok">${tx("Skapa listan","Create the list")}</button>`;
+  $("sc_o").onclick=e=>{const k=e.target.closest("[data-nlk]");if(k){st.k=k.dataset.nlk;$("sc_o").querySelectorAll("[data-nlk]").forEach(x=>x.classList.toggle("on",x===k));return}
+    const f=e.target.closest("[data-nlf]");if(f){st[f.dataset.nlf]=!st[f.dataset.nlf];f.classList.toggle("on",st[f.dataset.nlf])}};
+  const n=$("nl_n");n.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();closeSC("ok")}};setTimeout(()=>n.focus(),120)}
+function makeNamedList(at,name,st){const h=mmBlock({t:"lh",x:String(name||"").slice(0,200)});
+  if(st.od)h.dataset.od="1";if(st.op)h.dataset.op="1";
+  if(at&&!at.isConnected)at=null;
+  if(at&&at.dataset.t==="p"&&!at.querySelector("textarea").value.trim())at.replaceWith(h);
+  else if(at){let x=at;if(x.dataset.t==="c"||x.dataset.t==="lh"){const G=mmGroup(x);if(G.length)x=G[G.length-1]}x.after(h)}else{const last=$("mm_body").lastElementChild;if(last&&last.dataset.t==="p"&&!last.querySelector("textarea").value.trim())last.replaceWith(h);else $("mm_body").appendChild(h)}
+  const c=mmBlock({t:"c",x:"",d:false,...(st.k!=="c"?{m:st.k}:{})});h.after(c);if(!c.nextElementSibling)c.after(mmBlock({t:"p",x:""}));
+  mmChanged();if(typeof itemsPaint==="function")itemsPaint();
+  /* Something new to write in: the first point gets the cursor. */
+  MMSOFT=false;const i=c.querySelector(".mbf>input");if(i)i.focus()}
+const _askOpts29=askOpts;askOpts=function(){$("sc_o").onclick=null;return _askOpts29.apply(this,arguments)};
 </script>
 
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>

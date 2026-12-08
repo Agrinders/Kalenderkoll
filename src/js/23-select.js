@@ -12,7 +12,7 @@ document.addEventListener("selectionchange",()=>{const a=document.activeElement;
   else if(LSEL&&LSEL.el===a&&LSEL.alive){LSEL.alive=false;LSEL.tc=Date.now()}});
 function selKeep(){const a=mmKbField();
   if(a&&a.selectionStart!==a.selectionEnd)return{el:a,s:a.selectionStart,e:a.selectionEnd};
-  if(LSEL&&LSEL.el.isConnected&&(!a||a===LSEL.el)&&(LSEL.alive||Date.now()-LSEL.tc<1500))return{el:LSEL.el,s:LSEL.s,e:LSEL.e};
+  if(LSEL&&LSEL.el.isConnected&&((a===LSEL.el&&(LSEL.alive||Date.now()-LSEL.tc<1500))||(!a&&Date.now()-LSEL.tc<700)))return{el:LSEL.el,s:LSEL.s,e:LSEL.e};
   return null}
 /* After the button has done its work, the marking is shown again where it now is. */
 function selBack(){const H=SELHOLD;SELHOLD=null;if(!H)return;const m=mmSel&&mmSel.el===H.el?mmSel:H,t=H.el;if(!t.isConnected)return;
@@ -42,3 +42,4 @@ $("mm_body").addEventListener("focusout",e=>{if(e.target.tagName==="INPUT"){cons
 $("mm_body").addEventListener("scroll",e=>{const t=e.target;if(t.tagName==="INPUT"){const o=t.parentElement.querySelector(".mbio");if(o)o.scrollLeft=t.scrollLeft}},true);
 document.addEventListener("selectionchange",()=>{const a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.parentElement&&a.parentElement.classList.contains("mbf")){const o=a.parentElement.querySelector(".mbio");if(o)o.scrollLeft=a.scrollLeft}});
 ["mm_fmt","mm_lst"].forEach(id=>$(id).addEventListener("click",()=>requestAnimationFrame(()=>document.querySelectorAll("#mm_body .mb-c.richi").forEach(inPaint))));
+document.addEventListener("focusout",e=>{if(LSEL&&e.target===LSEL.el){LSEL.alive=false;LSEL.tc=Date.now()}},true);
