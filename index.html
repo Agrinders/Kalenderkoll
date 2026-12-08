@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f1ec"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}body{margin:0}</style>
-<meta name="kal-build" content="2c007ae71f97">
+<meta name="kal-build" content="c4856226e310">
 <title>Kalenderkoll</title>
 <script>document.documentElement.classList.add("boot")</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1046,6 +1046,36 @@ body.calfs #k_cal .cgr button b{width:30px;height:21px}
 .seg.nlk{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:10px}
 .nlf{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 .nlf .mmsw{width:100%}
+/* ---------- Pictures: size, side, gallery ---------- */
+.mb-i .mbim{position:relative;width:100%;margin:0 auto}
+.mb-i[data-al="l"] .mbim{margin-left:0}.mb-i[data-al="r"] .mbim{margin-right:0}
+.mb-i .mbim img{width:100%}
+.mb-i.pick .mbim img{outline:2.5px solid var(--acc);outline-offset:2px}
+.mbrz{display:none;position:absolute;right:-6px;bottom:-6px;width:30px;height:30px;border-radius:50%;background:var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.25),inset 0 0 0 2px #fff;touch-action:none;cursor:nwse-resize;z-index:3}
+.mbrz::before{content:"";position:absolute;inset:-10px}
+.mbrz::after{content:"";position:absolute;left:9px;top:9px;width:10px;height:10px;border-right:2px solid #fff;border-bottom:2px solid #fff}
+.mb-i[data-al="r"] .mbrz{right:auto;left:-6px}.mb-i[data-al="r"] .mbrz::after{left:11px;border-right:0;border-left:2px solid #fff}
+.mb-i.pick .mbrz{display:block}
+.mbib{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:3px;border-radius:12px;background:rgba(20,16,26,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:3;color:#fff}
+.mbib button{display:grid;place-items:center;width:36px;height:34px;border-radius:9px;color:#fff}
+.mbib button.on{background:rgba(255,255,255,.22)}.mbib svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mbib span{width:1px;height:20px;margin:0 3px;background:rgba(255,255,255,.3)}
+.mb-g{position:relative;margin:6px 0}
+.mbgal{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:16px;overflow:hidden}
+.mb-g[data-n="2"] .mbgal,.mb-g[data-n="4"] .mbgal{grid-template-columns:repeat(2,1fr)}
+.mbgal img,.mbgal .mbwait{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--fill);cursor:zoom-in}
+.mb-g[data-lay="scroll"] .mbgal{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;overflow-y:hidden;border-radius:16px;scrollbar-width:none;padding-bottom:2px}
+.mb-g[data-lay="scroll"] .mbgal::-webkit-scrollbar{display:none}
+.mb-g[data-lay="scroll"] .mbgal img,.mb-g[data-lay="scroll"] .mbgal .mbwait{flex:none;width:auto;height:210px;max-width:82%;aspect-ratio:auto;border-radius:14px;scroll-snap-align:start}
+.mb-g[data-lay="scroll"] .mbgal .mbwait{width:160px}
+.mb-g:first-child{margin-top:0}
+.mbgo{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:50%;background:rgba(20,16,26,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:18px;font-weight:700;line-height:1;z-index:2}
+.mb-g>.mbgrip{position:absolute;left:6px;top:6px;width:44px;height:44px;margin:0;opacity:1;color:#fff;z-index:2}
+.mb-g>.mbgrip::before{content:"";position:absolute;inset:7px;border-radius:50%;background:rgba(20,16,26,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:-1}
+.mb-g>.mbgrip svg{position:relative}
+.mb-i.pick>.mbx{display:none}
+.mbib{max-width:calc(100% - 12px);flex-wrap:nowrap;overflow:hidden}
+.mbib button.arm{background:var(--red)}
 </style>
 <script src="app-shell.js"></script>
 </head>
@@ -1369,7 +1399,13 @@ let PDOCS={},pcol=null,PMEMOS=[],PIMG={};
 let MEMOS=[],MIMG={};
 /* Every write is counted until the shared copy has it, so the top bar can show "Sparar…" or "Offline". */
 let WAIT=0;function track(pr){if(!pr||!pr.then)return pr;WAIT++;syncShow();return pr.finally(()=>{WAIT--;syncShow()})}
-function put(id,v){MINE.add(id);DOCS[id]=copy(v);if(col)track(col.doc(id).set(v)).catch(()=>toast(tx("Kunde inte spara. Försök igen.","Could not save. Try again.")))}
+/* What is sent is plain data: no empty values, no broken letters (half an emoji), nothing the database refuses.
+   A refusal is told, never left hanging. */
+const LONE=/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+function cleanDoc(v){return JSON.parse(JSON.stringify(v,(k,x)=>typeof x==="string"?x.replace(LONE,""):typeof x==="number"&&!Number.isFinite(x)?0:x))}
+function put(id,v){MINE.add(id);try{v=cleanDoc(v)}catch(e){}DOCS[id]=copy(v);if(!col)return Promise.resolve();
+  const bad=()=>toast(tx("Kunde inte spara. Försök igen.","Could not save. Try again."));
+  try{return track(col.doc(id).set(v)).then(()=>true,e=>{bad();try{console.error("save",id,e)}catch(x){}return false})}catch(e){bad();try{console.error("save",id,e)}catch(x){}return Promise.resolve(false)}}
 function del(id){const before=copy(DOCS[id]);delete DOCS[id];if(col)track(col.doc(id).delete()).catch(()=>{});return before}
 /* After a delete, the notice gets an Undo button that puts the record back. */
 function undoable(e,ids){const was=ids.map(id=>[id,del(id)]).filter(x=>x[1]);if(!e||!was.length)return;const b=document.createElement("button");b.className="tundo";b.textContent=tx("Ångra","Undo");
@@ -1965,10 +2001,12 @@ document.addEventListener("click",e=>{if(!e.target.closest)return;const b=e.targ
    A note has a title and a list of blocks: text, to-do items, links and pictures.
    It saves itself while you write; an empty note is removed when you leave it. */
 /* var, so the list can be drawn while the app is still starting. */
-var MFONT={sf:"Serif",h:"Skrivstil",r:"Rund",m:"Mono"},MB_T=["p","c","l","i","lh"],MCOL={r:"#e5484d",o:"#ee8a2a",y:"#c99a0e",g:"#2f9e63",b:"#3b82f6",v:"#8a72ee",p:"#e0559c",s:"#8b8494"},URLRE=/https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/gi;
+var MFONT={sf:"Serif",h:"Skrivstil",r:"Rund",m:"Mono"},MB_T=["p","c","l","i","lh","g"],MCOL={r:"#e5484d",o:"#ee8a2a",y:"#c99a0e",g:"#2f9e63",b:"#3b82f6",v:"#8a72ee",p:"#e0559c",s:"#8b8494"},URLRE=/https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/gi;
 function memoClean(v,fid){const id=String(v.id||fid);if(!id)return null;
-  const bl=(Array.isArray(v.bl)?v.bl:[]).slice(0,400).map((b,ix)=>b&&MB_T.includes(b.t)?(b.t==="p"?{t:"p",x:String(b.x||"").slice(0,20000),...(b.s==="h1"||b.s==="h2"?{s:b.s}:{}),...(MCOL[b.k]?{k:b.k}:{}),...(MFONT[b.f]?{f:b.f}:{})}:b.t==="c"?{t:"c",x:String(b.x||"").slice(0,500),d:!!b.d,...(MCOL[b.k]?{k:b.k}:{}),...(MFONT[b.f]?{f:b.f}:{}),...(b.m==="b"||b.m==="n"?{m:b.m}:{}),...(typeof b.ds==="string"&&b.ds?{ds:b.ds.slice(0,1000)}:{}),...(Number.isFinite(+b.pr)&&b.pr!==""&&b.pr!==null?{pr:Math.round(+b.pr*100)/100}:{}),...(b.od?{od:1}:{}),...(b.op?{op:1}:{}),...(b.d&&(b.db==="a"||b.db==="b")?{db:b.db}:{}),...(b.d&&+b.dt>0?{dt:+b.dt}:{})}:b.t==="lh"?{t:"lh",x:String(b.x||"").slice(0,200),...(b.od?{od:1}:{}),...(b.op?{op:1}:{}),...(MCOL[b.k]?{k:b.k}:{}),...(MFONT[b.f]?{f:b.f}:{})}:b.t==="l"?(/^https?:\/\//i.test(b.u||"")?{t:"l",u:String(b.u).slice(0,2000)}:null):(typeof b.i==="string"&&b.i?{t:"i",i:b.i}:null)):null).map((x,ix)=>x&&{...x,b:typeof v.bl[ix].b==="string"&&v.bl[ix].b?v.bl[ix].b.slice(0,24):"o"+ix,tm:+v.bl[ix].tm||0}).filter(Boolean);
+  const bl=(Array.isArray(v.bl)?v.bl:[]).slice(0,400).map((b,ix)=>b&&MB_T.includes(b.t)?(b.t==="p"?{t:"p",x:String(b.x||"").slice(0,20000),...(b.s==="h1"||b.s==="h2"?{s:b.s}:{}),...(MCOL[b.k]?{k:b.k}:{}),...(MFONT[b.f]?{f:b.f}:{})}:b.t==="c"?{t:"c",x:String(b.x||"").slice(0,500),d:!!b.d,...(MCOL[b.k]?{k:b.k}:{}),...(MFONT[b.f]?{f:b.f}:{}),...(b.m==="b"||b.m==="n"?{m:b.m}:{}),...(typeof b.ds==="string"&&b.ds?{ds:b.ds.slice(0,1000)}:{}),...(Number.isFinite(+b.pr)&&b.pr!==""&&b.pr!==null?{pr:Math.round(+b.pr*100)/100}:{}),...(b.od?{od:1}:{}),...(b.op?{op:1}:{}),...(b.d&&(b.db==="a"||b.db==="b")?{db:b.db}:{}),...(b.d&&+b.dt>0?{dt:+b.dt}:{})}:b.t==="lh"?{t:"lh",x:String(b.x||"").slice(0,200),...(b.od?{od:1}:{}),...(b.op?{op:1}:{}),...(MCOL[b.k]?{k:b.k}:{}),...(MFONT[b.f]?{f:b.f}:{})}:b.t==="l"?(/^https?:\/\//i.test(b.u||"")?{t:"l",u:String(b.u).slice(0,2000)}:null):b.t==="g"?(Array.isArray(b.is)&&b.is.filter(x=>typeof x==="string"&&x).length?{t:"g",is:b.is.filter(x=>typeof x==="string"&&x).slice(0,20),lay:b.lay==="scroll"?"scroll":"grid"}:null):(typeof b.i==="string"&&b.i?{t:"i",i:b.i,...(+b.w>=20&&+b.w<100?{w:Math.round(+b.w)}:{}),...(b.al==="l"||b.al==="r"?{al:b.al}:{})}:null)):null).map((x,ix)=>x&&{...x,b:typeof v.bl[ix].b==="string"&&v.bl[ix].b?v.bl[ix].b.slice(0,24):"o"+ix,tm:+v.bl[ix].tm||0}).filter(Boolean);
   return{id,priv:v.priv?1:0,pin:+v.pin||0,ti:String(v.ti||"").slice(0,120),tu:+v.tu||0,gone:Array.isArray(v.gone)?v.gone.filter(x=>typeof x==="string").slice(-500):[],bl,del:+v.del||0,at:+v.at||0,up:+v.up||+v.at||0,by:v.by==="a"||v.by==="b"?v.by:"",ub:v.ub==="a"||v.ub==="b"?v.ub:""}}
+/* Pictures in a gallery count as pictures everywhere: in previews, copies, saved files and clean-ups. */
+function blFlat(bl){return(bl||[]).flatMap(b=>b&&b.t==="g"?(b.is||[]).map(i=>({t:"i",i,b:b.b,tm:b.tm})):[b])}
 /* A fingerprint of a note's content, to tell whether a copy is one this phone has already handled. */
 function memoKey(m){return m?m.ti+"\u0002"+(m.tu||0)+"\u0002"+(m.bl||[]).map(b=>b.b+":"+(b.tm||0)+":"+mbSig(b)).join("|")+"\u0002"+(m.gone||[]).length+"\u0002"+(m.del||0):""}
 var memoDoc=m=>({kind:"memo",id:m.id,...(m.priv?{priv:1}:{}),pin:m.pin||0,ti:m.ti,tu:m.tu||0,gone:m.gone||[],bl:m.bl,at:m.at,up:m.up,by:m.by,ub:m.ub,...(m.del?{del:m.del}:{})});
@@ -1982,13 +2020,13 @@ function renderMemos(){const el=$("t_memos");if(!el)return;const L=[...MEMOS].fi
   let h=`<div class="mmlh"><h3>${tx("Anteckningar","Notes")}</h3><button class="btn sm" id="mm_new" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${tx("Ny","New")}</button></div>`;
   if(!L.length)h+=`<div class="mmempty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7.5L19 8v11.5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M14 3.5V8h5M9 12.5h6M9 16h4"/></svg><p>${tx("Skriv ner idéer, listor, länkar och bilder. Ni ser dem båda.","Write down ideas, lists, links and pictures. You both see them.")}</p></div>`;
   else h+=`<div class="mml">${L.map(m=>{const txt=m.bl.filter(b=>b.t==="p"||b.t==="c"||b.t==="lh").map(b=>b.x).join(" ").replace(/\s+/g," ").trim(),first=m.ti.trim()||txt.split(" ").slice(0,8).join(" ")||tx("Ny anteckning","New note"),
-      img=m.bl.find(b=>b.t==="i"&&MIMG[b.i]),C=m.bl.filter(b=>b.t==="c"),nd2=C.filter(b=>b.d).length,lk=m.bl.find(b=>b.t==="l"),rest=m.ti.trim()?txt:txt.split(" ").slice(8).join(" ");
+      img=blFlat(m.bl).find(b=>b.t==="i"&&MIMG[b.i]),C=m.bl.filter(b=>b.t==="c"),nd2=C.filter(b=>b.d).length,lk=m.bl.find(b=>b.t==="l"),rest=m.ti.trim()?txt:txt.split(" ").slice(8).join(" ");
       return `<button class="mmi" data-memo="${esc(m.id)}" type="button"><span class="mmit"><b>${esc(first)}</b><small><em>${esc(whenTxt(m.up))}</em>${esc(rest||(lk?host(lk.u):img?tx("Bild","Picture"):""))}</small>${C.length||lk?`<span class="mmtags">${C.length?`<i class="${nd2===C.length?"ok":""}">☑ ${nd2}/${C.length}</i>`:""}${lk?`<i>↗ ${esc(host(lk.u))}</i>`:""}</span>`:""}</span>${img?`<span class="mmth" style="background-image:url('${MIMG[img.i]}')"></span>`:""}</button>`}).join("")}</div>`;
   if(D.length){h+=`<button class="mmtrash" data-mmtrash type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>${tx("Nyligen raderade","Recently deleted")} (${D.length})<span>${MMDEL?"▴":"▾"}</span></button>`;
     if(MMDEL)h+=`<div class="mml del">${D.map(m=>{const left=Math.max(1,30-Math.floor((Date.now()-m.del)/864e5));return `<div class="mmi"><span class="mmit"><b>${esc(m.ti.trim()||tx("Utan rubrik","Untitled"))}</b><small>${tx(`Raderas för alltid om ${left} dagar`,`Deleted for good in ${left} days`)}</small></span><button class="btn sm ghost" data-mmback="${esc(m.id)}" type="button">${tx("Återställ","Restore")}</button><button class="lnk bad" data-mmgone="${esc(m.id)}" type="button">${tx("Radera","Delete")}</button></div>`}).join("")}</div>`}
   el.innerHTML=h;if(MM&&MM.open)mmMaybeRefresh();mmPurge()}
 /* Notes in Recently deleted are removed for good after 30 days. */
-function mmPurge(){const old=MEMOS.filter(m=>m.del&&Date.now()-m.del>30*864e5);if(!old.length)return;old.forEach(m=>{del("memo_"+m.id);m.bl.filter(b=>b.t==="i").forEach(b=>del("mimg_"+b.i))});MEMOS=MEMOS.filter(m=>!old.includes(m))}
+function mmPurge(){const old=MEMOS.filter(m=>m.del&&Date.now()-m.del>30*864e5);if(!old.length)return;old.forEach(m=>{del("memo_"+m.id);blFlat(m.bl).filter(b=>b.t==="i").forEach(b=>del("mimg_"+b.i))});MEMOS=MEMOS.filter(m=>!old.includes(m))}
 
 /* ---------- The editor ---------- */
 var MM={open:false,id:"",m:null,dirty:false,t:0,loadedUp:0};
@@ -1998,7 +2036,8 @@ function mmBlock(b){const d=document.createElement("div");d.className="mb mb-"+b
   else if(b.t==="c"){d.innerHTML=`<span class="mbmk"></span><button type="button" class="mbck${b.d?" on":""}" aria-label="${esc(tx("Klar","Done"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 12.5 3.6 3.6 7.4-8"/></svg></button><input type="text" maxlength="500">`;d.lastChild.value=b.x;if(b.d&&!b.m)d.classList.add("done")}
   else if(b.t==="l"){if(b.u){d.dataset.u=b.u;d.innerHTML=`<a href="${esc(b.u)}" target="_blank" rel="noopener noreferrer" class="mbl"><span class="mblf">${esc((host(b.u)[0]||"?").toUpperCase())}</span><span class="mblt"><b>${esc(host(b.u))}</b><small>${esc(b.u)}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></a><button type="button" class="mbx" aria-label="${esc(tx("Ta bort","Remove"))}">×</button>`}
     else{d.innerHTML=`<input type="url" class="mblin" inputmode="url" placeholder="${esc(tx("Klistra in eller skriv en länk","Paste or type a link"))}">`}}
-  else if(b.t==="i"){d.dataset.i=b.i;d.innerHTML=MIMG[b.i]?`<img src="${MIMG[b.i]}" alt=""><button type="button" class="mbx" aria-label="${esc(tx("Ta bort","Remove"))}">×</button>`:`<span class="mbwait">${tx("Bilden laddas…","Loading picture…")}</span>`}
+  else if(b.t==="i"){d.dataset.i=b.i;if(b.w)d.dataset.w=b.w;if(b.al)d.dataset.al=b.al;d.innerHTML=MIMG[b.i]?`<div class="mbim"${b.w?` style="width:${b.w}%"`:""}><img src="${MIMG[b.i]}" alt=""><span class="mbrz" aria-hidden="true"></span></div><button type="button" class="mbx" aria-label="${esc(tx("Ta bort","Remove"))}">×</button>`:`<span class="mbwait">${tx("Bilden laddas…","Loading picture…")}</span>`}
+  else if(b.t==="g"){d.dataset.is=b.is.join(",");d.dataset.lay=b.lay||"grid";d.dataset.n=Math.min(b.is.length,9);d.innerHTML=`<div class="mbgal">${b.is.map(i=>MIMG[i]?`<img src="${MIMG[i]}" alt="" data-gi="${esc(i)}">`:`<span class="mbwait" data-gi="${esc(i)}"></span>`).join("")}</div><button type="button" class="mbgo" aria-label="${esc(tx("Bildspel","Gallery"))}">⋯</button>`}
   return d}
 function mmGrow(t){t.style.height="auto";t.style.height=t.scrollHeight+"px"}
 function mmLinks(d){const t=d.querySelector("textarea"),box=d.querySelector(".mblinks");if(!t||!box)return;const U=[...new Set(t.value.match(URLRE)||[])].slice(0,6);
@@ -2006,7 +2045,7 @@ function mmLinks(d){const t=d.querySelector("textarea"),box=d.querySelector(".mb
 function mmRead(){const bl=[],E=[...$("mm_body").querySelectorAll(":scope>.mb")];E.forEach((d,ix)=>{const t=d.dataset.t;let b=null;
   const k={...(d.dataset.k&&MCOL[d.dataset.k]?{k:d.dataset.k}:{}),...(d.dataset.f&&MFONT[d.dataset.f]?{f:d.dataset.f}:{})};
   if(t==="p")b={t:"p",x:d.querySelector("textarea").value,...(d.dataset.s?{s:d.dataset.s}:{}),...k};else if(t==="c")b={t:"c",x:d.querySelector("input").value,d:!d.dataset.m&&d.classList.contains("done"),...k,...(d.dataset.m?{m:d.dataset.m}:{}),...itemExtra(d)};else if(t==="lh")b={t:"lh",x:d.querySelector("input").value,...k,...(d.dataset.od?{od:1}:{}),...(d.dataset.op?{op:1}:{})};
-  else if(t==="l"&&d.dataset.u)b={t:"l",u:d.dataset.u};else if(t==="i"&&d.dataset.i)b={t:"i",i:d.dataset.i};if(!b)return;
+  else if(t==="l"&&d.dataset.u)b={t:"l",u:d.dataset.u};else if(t==="i"&&d.dataset.i)b={t:"i",i:d.dataset.i,...(+d.dataset.w>=20&&+d.dataset.w<100?{w:+d.dataset.w}:{}),...(d.dataset.al==="l"||d.dataset.al==="r"?{al:d.dataset.al}:{})};else if(t==="g"&&d.dataset.is)b={t:"g",is:d.dataset.is.split(",").filter(Boolean),lay:d.dataset.lay==="scroll"?"scroll":"grid"};if(!b)return;
   /* Each line has its own id and the time it last changed, so two phones can be merged line by line. */
   const sg=mbSig(b);if(sg!==d._sig){d._sig=sg;d._u=Date.now()}
   /* Empty lines nobody has written in (the line at the end, and the "Skriv något" line between lists) are not saved. */
@@ -2029,7 +2068,7 @@ function mmSave(){clearTimeout(MM.t);if(!MM.m)return;const mine=mmMine();if(!MM.
   const i=MEMOS.findIndex(x=>x.id===m.id),c=JSON.parse(JSON.stringify(m));if(i>=0)MEMOS[i]=c;else MEMOS.push(c);
   put("memo_"+m.id,memoDoc(m));MM.loadedUp=m.up;MM.lastKey=memoKey(m);if(th)mmReconcile(mg);mmMeta();$("mm_st").textContent=tx("Sparat","Saved");setTimeout(()=>{if(!MM.dirty)$("mm_st").textContent=""},1400)}
 /* Pictures no note uses any more are removed. */
-function mmSweep(){const used=new Set(MEMOS.flatMap(m=>m.bl.filter(b=>b.t==="i").map(b=>b.i)));Object.keys(DOCS).filter(k=>k.startsWith("mimg_")&&!used.has(k.slice(5))&&Date.now()-(+(DOCS[k]||{}).at||0)>60000).forEach(k=>{del(k);delete MIMG[k.slice(5)]})}
+function mmSweep(){const used=new Set(MEMOS.flatMap(m=>blFlat(m.bl).filter(b=>b.t==="i").map(b=>b.i)));Object.keys(DOCS).filter(k=>k.startsWith("mimg_")&&!used.has(k.slice(5))&&Date.now()-(+(DOCS[k]||{}).at||0)>60000).forEach(k=>{del(k);delete MIMG[k.slice(5)]})}
 function closeMM(){if(!MM.open)return;mmSave();const m=MM.m;MM.open=false;$("mm").classList.remove("on");document.body.classList.remove("mmopen");document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
   if(m&&memoEmpty(m)&&MEMOS.some(x=>x.id===m.id)){MEMOS=MEMOS.filter(x=>x.id!==m.id);del("memo_"+m.id)}
   MM.m=null;setTimeout(mmSweep,1500);renderMemos()}
@@ -2041,7 +2080,8 @@ function mmMaybeRefresh(){const m=MEMOS.find(x=>x.id===MM.id);
   if(memoKey(m)!==MM.lastKey&&m!==MM.m){const mine=mmMine(),mg=mmMerge(mine,m);MM.loadedUp=m.up;MM.lastKey=memoKey(m);MM.m={...m,ti:mg.ti,tu:mg.tu,bl:mg.bl,gone:mg.gone};MM.saved=new Set(m.bl.map(b=>b.b));mmReconcile(mg);mmMeta();
     /* If this phone has lines the shared copy lacks, they are saved again so nothing is lost. */
     const key=L=>L.map(b=>b.b+":"+mbSig(b)+":"+(b.tm||0)).join("|");if(key(mg.bl)!==key(m.bl)||mg.ti!==m.ti){MM.dirty=true;clearTimeout(MM.t);MM.t=setTimeout(mmSave,500)}}
-  $("mm_body").querySelectorAll(".mb-i").forEach(d=>{if(d.querySelector(".mbwait")&&MIMG[d.dataset.i]&&d!==mmCur())d.replaceWith(mmBlock({t:"i",i:d.dataset.i,b:d.dataset.b,tm:d._u}))})}
+  $("mm_body").querySelectorAll(".mb-i").forEach(d=>{if(d.querySelector(".mbwait")&&MIMG[d.dataset.i]&&d!==mmCur())d.replaceWith(mmBlock({t:"i",i:d.dataset.i,b:d.dataset.b,tm:d._u,...(d.dataset.w?{w:+d.dataset.w}:{}),...(d.dataset.al?{al:d.dataset.al}:{})}))});
+  $("mm_body").querySelectorAll(".mb-g").forEach(d=>{if([...d.querySelectorAll(".mbwait")].some(x=>MIMG[x.dataset.gi]))d.replaceWith(mmBlock({t:"g",is:d.dataset.is.split(","),lay:d.dataset.lay,b:d.dataset.b,tm:d._u}))})}
 function mmCur(){const a=document.activeElement;return a&&a.closest?a.closest("#mm_body .mb"):null}
 function mmInsert(b,after,focus){const d=mmBlock(b),at=after||mmCur()||$("mm_body").lastElementChild;
   /* An empty text line is replaced instead of left behind. */
@@ -2049,7 +2089,7 @@ function mmInsert(b,after,focus){const d=mmBlock(b),at=after||mmCur()||$("mm_bod
   if(b.t!=="p"&&!d.nextElementSibling)d.after(mmBlock({t:"p",x:""})),mmGrow(d.nextElementSibling.querySelector("textarea"));
   if(focus){const f=d.querySelector("input,textarea");if(f){f.focus();const n=f.value.length;try{f.setSelectionRange(n,n)}catch(e){}}}
   if(b.t==="p")mmGrow(d.querySelector("textarea"));mmChanged();return d}
-function mmAddImages(files){[...files].filter(f=>/^image\//.test(f.type)).slice(0,10).forEach(f=>{const u=URL.createObjectURL(f),im=new Image();
+function mmAddImages(files){const F=[...files].filter(f=>/^image\//.test(f.type)).slice(0,12);if(F.length>1&&typeof mmAddMany==="function")return mmAddMany(F);F.forEach(f=>{const u=URL.createObjectURL(f),im=new Image();
   im.onload=()=>{const max=1400,k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
     let q=.8,data=c.toDataURL("image/jpeg",q);while(data.length>850000&&q>.4){q-=.12;data=c.toDataURL("image/jpeg",q)}
     if(data.length>950000){toast(tx("Bilden är för stor","The picture is too big"));return}
@@ -2073,7 +2113,7 @@ document.addEventListener("click",async e=>{if(!e.target.closest)return;let b;
   if(b=e.target.closest("[data-mmback]")){mmRestore(b.dataset.mmback);return}
   if(b=e.target.closest("[data-mmgone]")){const m=MEMOS.find(x=>x.id===b.dataset.mmgone);if(!m)return;
     if(!await ask(tx("Radera för alltid?","Delete for good?"),tx("Anteckningen och bilderna i den försvinner för er båda och går inte att få tillbaka.","The note and its pictures disappear for both of you and cannot be brought back."),tx("Radera för alltid","Delete for good")))return;
-    del("memo_"+m.id);m.bl.filter(x=>x.t==="i").forEach(x=>{del("mimg_"+x.i);delete MIMG[x.i]});MEMOS=MEMOS.filter(x=>x!==m);renderMemos()}});
+    del("memo_"+m.id);blFlat(m.bl).filter(x=>x.t==="i").forEach(x=>{del("mimg_"+x.i);delete MIMG[x.i]});MEMOS=MEMOS.filter(x=>x!==m);renderMemos()}});
 /* The ⋯ menu: save to the phone, copy the text, or move to Recently deleted. */
 $("mm_more").onclick=async()=>{if(!MM.m)return;mmSave();
   const v=await askOpts(MM.m.ti.trim()||tx("Anteckning","Note"),"",[["save",tx("Spara på telefonen","Save to the phone"),tx("Som en fil med text och bilder","As a file with text and pictures")],["copy",tx("Kopiera texten","Copy the text"),""],["del",tx("Radera","Delete"),tx("Hamnar i Nyligen raderade i 30 dagar","Goes to Recently deleted for 30 days"),true]]);
@@ -2082,7 +2122,7 @@ function mmPlain(){const m={ti:$("mm_ti").value,bl:mmRead()};let n=0,prev="";ret
 async function mmCopy(){const t=mmPlain();try{await navigator.clipboard.writeText(t);toast(tx("Texten är kopierad","The text is copied"))}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast(tx("Texten är kopierad","The text is copied"))}catch(e2){toast(tx("Kunde inte kopiera","Could not copy"))}a.remove()}}
 const FF={sf:"Fraunces,Georgia,serif",h:"Caveat,cursive",r:"Nunito,system-ui,sans-serif",m:"'DM Mono',ui-monospace,monospace"};
 /* The saved file is a small web page: it opens in any browser and keeps headings, colours, lists and pictures. */
-function mmExport(){const ti=$("mm_ti").value.trim()||tx("Anteckning","Note"),bl=mmRead();let n=0,inList=false,h="";
+function mmExport(){const ti=$("mm_ti").value.trim()||tx("Anteckning","Note"),bl=blFlat(mmRead());let n=0,inList=false,h="";
   const st=b=>`${b.k?`color:${MCOL[b.k]};`:""}${b.f?`font-family:${FF[b.f]};`:""}`;
   bl.forEach(b=>{if(b.t!=="c"){n=0;if(inList){h+="</ul>";inList=false}}
     if(b.t==="p"){if(!b.x.trim())return;const tag=b.s==="h1"?"h2":b.s==="h2"?"h3":"p";h+=`<${tag} style="${st(b)}">${(typeof richHTML==="function"?richHTML(b.x):esc(b.x)).replace(URLRE,u=>`<a href="${u}">${u}</a>`).replace(/\n/g,"<br>")}</${tag}>`}
@@ -2109,7 +2149,7 @@ $("mm_body").addEventListener("click",e=>{const d=e.target.closest(".mb");if(!d)
     /* Removing a picture or link takes two taps, so it does not happen by mistake. */
     if(!x.classList.contains("arm")){x.classList.add("arm");x.textContent=tx("Ta bort?","Remove?");clearTimeout(x._t);x._t=setTimeout(()=>{x.classList.remove("arm");x.textContent="×"},3000);return}
     d.remove();if(!$("mm_body").children.length)$("mm_body").appendChild(mmBlock({t:"p",x:""}));mmChanged();return}
-  if(e.target.tagName==="IMG"){$("mv_i").src=e.target.src;$("mv").classList.add("on")}});
+  if(e.target.tagName==="IMG"&&!e.target.closest(".mb-i")){$("mv_i").src=e.target.src;$("mv").classList.add("on")}});
 $("mm_body").addEventListener("keydown",e=>{const d=e.target.closest(".mb");if(!d)return;
   if(d.dataset.t==="c"&&e.target.tagName==="INPUT"){
     if(e.key==="Enter"){e.preventDefault();const v=e.target.value,pos=e.target.selectionStart;
@@ -2569,7 +2609,7 @@ const _plain2=mmPlain;mmPlain=function(){return richPlain(_plain2())};
 
 /* ---------- Notes list: search, sort, pin, and a clean summary ---------- */
 let MSORT="up";try{MSORT=localStorage.getItem("kalenderkoll.msort")||"up"}catch(e){}
-function memoSum(m){const T=m.bl,txt=b=>richPlain(b.x||"").replace(/\s+/g," ").trim();let title=m.ti.trim(),used=null;
+function memoSum(m){const T=blFlat(m.bl),txt=b=>richPlain(b.x||"").replace(/\s+/g," ").trim();let title=m.ti.trim(),used=null;
   if(!title){used=T.find(b=>(b.t==="p"||b.t==="lh"||b.t==="c")&&txt(b));title=used?txt(used):tx("Ny anteckning","New note")}
   const p=T.find(b=>b!==used&&b.t==="p"&&txt(b)),C=T.filter(b=>b.t==="c"&&!b.m),LH=T.filter(b=>b.t==="lh"),I=T.filter(b=>b.t==="i"&&MIMG[b.i]),lk=T.find(b=>b.t==="l");
   const lists=LH.length?LH.length+" "+tx(LH.length===1?"lista":"listor",LH.length===1?"list":"lists"):"";
@@ -2601,7 +2641,7 @@ $("mm_more").onclick=async()=>{if(!MM.m)return;mmSave();
   else if(v==="saveas"){const f=await askOpts(tx("Spara som","Save as"),"",[["pdf","PDF",tx("Sidor i A4, bra att skriva ut eller skicka","A4 pages, good to print or send")],["img",tx("Bild","Picture"),tx("En lång bild, lätt att dela i en chatt","One long picture, easy to share in a chat")],["html",tx("Webbsida","Web page"),tx("Öppnas i webbläsaren, med länkar som går att trycka på","Opens in the browser, with links you can tap")]]);
     if(f){toast(tx("Sparar…","Saving…"),1500);if(f==="pdf")mmPdf();else if(f==="img")mmImage();else mmExport()}}};
 /* The picture is drawn line by line on a canvas: title, text with its styles, lists, links and photos. */
-async function mmCanvas(forPdf){const cuts=[],boxes=[];const ti=$("mm_ti").value.trim(),bl=mmRead(),W=1080,P=72,cw=W-2*P,dark=false;
+async function mmCanvas(forPdf){const cuts=[],boxes=[];const ti=$("mm_ti").value.trim(),bl=blFlat(mmRead()),W=1080,P=72,cw=W-2*P,dark=false;
   const fam={sf:"Fraunces, Georgia, serif",h:"Caveat, cursive",r:"Nunito, sans-serif",m:"'DM Mono', monospace"},UI="Figtree, system-ui, sans-serif";
   const c=document.createElement("canvas"),g=c.getContext("2d");const ops=[];let y=P;
   const wrap=(text,font,size,lh,color,x0,width,deco)=>{g.font=font;const words=String(text).split(/(\s+)/);let line="";const lines=[];
@@ -2626,8 +2666,8 @@ async function mmCanvas(forPdf){const cuts=[],boxes=[];const ti=$("mm_ti").value
       if(b.ds){wrap(b.ds,`400 28px ${UI}`,28,40,"#867d8c",x0,cw-56);y+=4}
       if(tot.has(b)){y+=8;const yy=y,t=fmtKr(tot.get(b));ops.push(()=>{g.fillStyle="#e3dce6";g.fillRect(P,yy,cw,2);g.font=`500 28px ${UI}`;g.fillStyle="#867d8c";g.fillText(tx("Totalt","Total"),P,yy+40);g.font=`700 32px ${UI}`;g.fillStyle="#2a2530";g.textAlign="right";g.fillText(t,P+cw,yy+40);g.textAlign="left"});y+=56;cuts.push(y)}}
     else if(b.t==="l"){wrap("↗ "+b.u,`600 30px ${UI}`,30,46,"#8a72ee",P,cw);y+=6}
-    else if(b.t==="i"&&MIMG[b.i]){const im=new Image();im.src=MIMG[b.i];try{await im.decode()}catch(e){continue}const h=Math.round(cw*im.height/im.width),yy=y+10;
-      ops.push(()=>{g.save();g.beginPath();g.roundRect(P,yy,cw,h,28);g.clip();g.drawImage(im,P,yy,cw,h);g.restore()});y+=h+30}}
+    else if(b.t==="i"&&MIMG[b.i]){const im=new Image();im.src=MIMG[b.i];try{await im.decode()}catch(e){continue}const iw=Math.round(cw*(b.w||100)/100),ix=b.al==="r"?P+cw-iw:b.al==="l"||!b.w?P:P+(cw-iw)/2,h=Math.round(iw*im.height/im.width),yy=y+10;
+      ops.push(()=>{g.save();g.beginPath();g.roundRect(ix,yy,iw,h,28);g.clip();g.drawImage(im,ix,yy,iw,h);g.restore()});y+=h+30}}
   y+=P;c.width=W;c.height=Math.min(y,30000);g.fillStyle="#fffcfd";g.fillRect(0,0,W,c.height);g.textBaseline="alphabetic";ops.forEach(f=>f());
   const name=(ti||tx("Anteckning","Note")).replace(/[\\/:*?"<>|]+/g," ").trim().slice(0,60);return{c,cuts,boxes,name}}
 async function mmImage(){const r=await mmCanvas();saveB64(r.name+".png",r.c.toDataURL("image/png"))}
@@ -2709,6 +2749,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
    Each new thing can have a "Ta mig dit" button: [page, what to open, [title sv, en], [text sv, en]].
    "n" means there is nowhere in particular to go. */
 var CHANGELOG=[
+{v:"5.7",d:"8 dec 2026",i:[["t","memos",["Anteckningar sparas säkert, och fler sätt med bilder", "Notes are saved safely, and more ways with pictures"],["En anteckning du skriver hålls nu också kvar på telefonen tills den är sparad, sparas direkt när du lämnar appen och kommer tillbaka om något gick fel. Väljer du flera bilder kan du lägga dem i rutnät, som bildspel, som bildspel överst eller var för sig. Tryck på en bild för att ändra storlek med hörnet och lägga den till vänster, i mitten eller till höger.", "A note you write is now also kept on the phone until it is saved, is saved at once when you leave the app and comes back if something went wrong. Choosing several pictures lets you put them in a grid, as a gallery, as a gallery at the top or one by one. Tap a picture to resize it with the corner and place it left, centre or right."]]]},
 {v:"5.6",d:"8 dec 2026",i:[["t","memos",["Lista utan tangentbord", "List without the keyboard"],["Knappen Lista lägger ner tangentbordet, och det kommer inte upp igen när menyn stängs. ”Ny lista med rubrik” öppnar ett litet fönster där du väljer namn, sort och om listan ska ha beskrivning och kostnad med summa. Inom en punkt kan du hoppa mellan namn, pris och beskrivning utan att tangentbordet stängs; trycker du på en annan punkt stängs det först.", "The List button puts the keyboard away, and it does not come back when the menu closes. “New list with a name” opens a small window where you choose the name, the kind and whether the list has descriptions and cost with a total. Within a point you can move between name, price and description without the keyboard closing; tapping another point closes it first."]]]},
 {v:"5.5",d:"7 dec 2026",i:[["t","memos",["Ny punkt med ett tryck", "A new point with one tap"],["Under varje lista i Anteckningar finns en genomskinlig rad, ”Ny punkt”. Tryck på den för att lägga till en punkt och skriva direkt. Förloppsstapeln bredvid listans namn är borta så namnet får mer plats; den lilla räknaren (3/5) finns kvar.", "Under every list in Notes there is a see-through line, “New point”. Tap it to add a point and write straight away. The progress bar beside the list's name is gone so the name has more room; the small count (3/5) stays."]]]},
 {v:"5.4",d:"28 nov 2026",i:[["k","",["Hela påsken", "All of Easter"],["Påskens dekoration finns nu från skärtorsdagen till annandag påsk. Byter du tillbaka till Månad från Vecka eller Dag fyller månaden skärmen igen.", "Easter's decoration now runs from Maundy Thursday to Easter Monday. Switching back to Month from Week or Day fills the screen with the month again."]]]},
@@ -2847,10 +2888,10 @@ const privMemo=id=>!!(MEMOS.find(m=>m.id===id&&m.priv)||(MM&&MM.m&&MM.m.id===id&
 const isPriv=(id,v)=>v?(v.kind==="memo"&&!!v.priv)||(v.kind==="mimg"&&privMemo(v.memo)):(id in PDOCS);
 /* Saving and removing go to the right place. */
 /* The private list is updated right away, so a shared update arriving first never makes a private note look gone. */
-const _put0=put;put=function(id,v){if(isPriv(id,v)){MINE.add(id);PDOCS[id]=copy(v);if(v.kind==="memo"){const m=memoClean(v,id.slice(5));if(m){m.priv=1;PMEMOS=PMEMOS.filter(x=>x.id!==m.id).concat([m])}}else if(v.kind==="mimg")PIMG[String(v.id)]=v.data;if(pcol)track(pcol.doc(id).set(v)).catch(()=>toast(tx("Kunde inte spara. Försök igen.","Could not save. Try again.")));return}_put0(id,v)};
+const _put0=put;put=function(id,v){if(isPriv(id,v)){MINE.add(id);try{v=cleanDoc(v)}catch(e){}PDOCS[id]=copy(v);if(v.kind==="memo"){const m=memoClean(v,id.slice(5));if(m){m.priv=1;PMEMOS=PMEMOS.filter(x=>x.id!==m.id).concat([m])}}else if(v.kind==="mimg")PIMG[String(v.id)]=v.data;const bad=()=>toast(tx("Kunde inte spara. Försök igen.","Could not save. Try again."));if(!pcol)return Promise.resolve(true);try{return track(pcol.doc(id).set(v)).then(()=>true,()=>{bad();return false})}catch(e){bad();return Promise.resolve(false)}}return _put0(id,v)};
 const _del0=del;del=function(id){if(id in PDOCS&&!(id in DOCS)){const before=copy(PDOCS[id]);delete PDOCS[id];if(id.startsWith("memo_"))PMEMOS=PMEMOS.filter(x=>x.id!==id.slice(5));if(pcol)track(pcol.doc(id).delete()).catch(()=>{});return before}return _del0(id)};
 /* Moving a note between shared and private: it is written to the new place first, then removed from the old one. */
-async function memoMove(m,toPriv){const imgs=m.bl.filter(b=>b.t==="i").map(b=>b.i),wasShared=!m.priv;
+async function memoMove(m,toPriv){const imgs=blFlat(m.bl).filter(b=>b.t==="i").map(b=>b.i),wasShared=!m.priv;
   const nm={...m,priv:toPriv?1:0,up:Date.now()};
   if(toPriv){imgs.forEach(i=>{const d=DOCS["mimg_"+i];if(d){PDOCS["mimg_"+i]=copy(d);pcol&&pcol.doc("mimg_"+i).set(d);_del0("mimg_"+i)}});pcol&&pcol.doc("memo_"+m.id).set(memoDoc(nm));PDOCS["memo_"+m.id]=memoDoc(nm);_del0("memo_"+m.id)}
   else{imgs.forEach(i=>{const d=PDOCS["mimg_"+i];if(d){col&&col.doc("mimg_"+i).set(d);delete PDOCS["mimg_"+i];pcol&&pcol.doc("mimg_"+i).delete()}});col&&col.doc("memo_"+m.id).set(memoDoc(nm));delete PDOCS["memo_"+m.id];pcol&&pcol.doc("memo_"+m.id).delete()}
@@ -2959,7 +3000,7 @@ window.addEventListener("resize",()=>{if(!$("mm_fd").hidden&&FDQ)fdMarkAll()});
 /* Text, pictures and links can be moved too, not only list points. Pictures and links show a grip;
    a paragraph shows its grip at the right edge while you write in it. They step over whole lists, never into one. */
 const _mbBlock19=mmBlock;mmBlock=function(b){const d=_mbBlock19(b);
-  if((b.t==="p"||b.t==="i"||(b.t==="l"&&b.u))&&!d.querySelector(".mbgrip")){const g=document.createElement("span");g.className="mbgrip";g.setAttribute("aria-label",tx("Håll och dra för att flytta","Hold and drag to move"));g.innerHTML=GRIP;d.appendChild(g)}
+  if((b.t==="p"||b.t==="i"||b.t==="g"||(b.t==="l"&&b.u))&&!d.querySelector(".mbgrip")){const g=document.createElement("span");g.className="mbgrip";g.setAttribute("aria-label",tx("Håll och dra för att flytta","Hold and drag to move"));g.innerHTML=GRIP;d.appendChild(g)}
   return d};
 /* ---------- Notes, round 4: writing together ---------- */
 
@@ -3067,7 +3108,8 @@ async function memoDup(){if(!MM.m)return;mmSave();const src=MEMOS.find(x=>x.id==
   const how=await askOpts(tx("Duplicera","Duplicate"),"",[["copy",tx("Exakt kopia","Exact copy"),tx("Allt följer med, även bockarna","Everything comes along, ticks too")],["tpl",tx("Som mall","As a template"),tx("Alla bockar tas bort så listan kan användas igen","All ticks are removed so the list can be used again")]]);if(!how)return;
   const now=Date.now(),id=newId(),imgs={};
   const bl=src.bl.map(b=>{const c=JSON.parse(JSON.stringify(b));c.b=bid();c.tm=now;if(how==="tpl"&&c.t==="c"){c.d=false;delete c.db;delete c.dt}
-    if(c.t==="i"){const ni=newId()+Math.random().toString(36).slice(2,5);imgs[ni]=c.i;c.i=ni}return c});
+    if(c.t==="i"){const ni=newId()+Math.random().toString(36).slice(2,5);imgs[ni]=c.i;c.i=ni}
+    if(c.t==="g")c.is=c.is.map(oi=>{const ni=newId()+Math.random().toString(36).slice(2,5);imgs[ni]=oi;return ni});return c});
   const ti=src.ti.trim()?(how==="tpl"?src.ti:tx("Kopia av ","Copy of ")+src.ti).slice(0,120):"";
   const m={id,priv:src.priv?1:0,pin:0,ti,tu:now,gone:[],bl,at:now,up:now,by:ME||"",ub:ME||"",...(src.tags&&src.tags.length?{tags:[...src.tags]}:{})};
   MEMOS.push(JSON.parse(JSON.stringify(m)));put("memo_"+id,memoDoc(m));
@@ -3356,6 +3398,93 @@ function makeNamedList(at,name,st){const h=mmBlock({t:"lh",x:String(name||"").sl
   /* Something new to write in: the first point gets the cursor. */
   MMSOFT=false;const i=c.querySelector(".mbf>input");if(i)i.focus()}
 const _askOpts29=askOpts;askOpts=function(){$("sc_o").onclick=null;return _askOpts29.apply(this,arguments)};
+/* ---------- A note is never lost ----------
+   While a note is open, a copy of it is kept on the phone a moment after every change. When the shared copy is
+   confirmed saved, the phone's copy is dropped. If the app is closed or the saving fails, the next start puts the
+   note back. Leaving the app saves at once, and a saving that fails is shown and tried again. */
+const DKEY="kalenderkoll.drafts";
+function draftsGet(){try{return JSON.parse(localStorage.getItem(DKEY)||"{}")||{}}catch(e){return{}}}
+function draftsSet(o){try{localStorage.setItem(DKEY,JSON.stringify(o))}catch(e){}}
+function draftKeep(){if(!MM.open||!MM.m)return;try{const bl=mmRead();if(!$("mm_ti").value.trim()&&!bl.some(b=>b.t!=="p"||(b.x||"").trim())){const D=draftsGet();if(D[MM.id]){delete D[MM.id];draftsSet(D)}return}
+  const D=draftsGet();D[MM.id]={m:{...MM.m,ti:$("mm_ti").value.slice(0,120),bl,up:Date.now(),ub:ME||MM.m.ub,at:MM.m.at||Date.now(),by:MM.m.by||ME||""},at:Date.now()};draftsSet(D)}catch(e){}}
+let DRT=0;const _mmChanged30=mmChanged;mmChanged=function(){_mmChanged30.apply(this,arguments);clearTimeout(DRT);DRT=setTimeout(draftKeep,350)};
+const _mmSave30=mmSave;mmSave=function(){try{return _mmSave30.apply(this,arguments)}catch(e){MM.dirty=true;draftKeep();$("mm_st").textContent=tx("Kunde inte spara – försöker igen","Could not save – trying again");clearTimeout(MM.t);MM.t=setTimeout(mmSave,4000);try{console.error("mmSave",e)}catch(x){}}};
+/* A confirmed save of a note drops its copy on the phone (only copies older than that save). */
+const _put30=put;put=function(id,v){const r=_put30.apply(this,arguments);if(/^memo_/.test(id)&&v&&v.kind==="memo"){const at=Date.now(),mid=v.id;Promise.resolve(r).then(ok=>{if(ok===false){if(MM.open&&MM.id===mid){draftKeep();$("mm_st").textContent=tx("Kunde inte spara – försöker igen","Could not save – trying again");MM.dirty=true;clearTimeout(MM.t);MM.t=setTimeout(mmSave,5000)}return}
+    const D=draftsGet();if(D[mid]&&D[mid].at<=at){delete D[mid];draftsSet(D)}}).catch(()=>{})}return r};
+/* Leaving the app (or the phone locking) saves right away. */
+const flushNow=()=>{if(MM.open&&MM.m){draftKeep();if(MM.dirty)mmSave()}};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)flushNow()});addEventListener("pagehide",flushNow);addEventListener("freeze",flushNow);
+/* At start, once the notes are in: a kept copy that is newer than what was saved is put back. */
+let DRCHK=false;
+function draftsRestore(){if(DRCHK||!window.KK||KK.mode==="starting")return;DRCHK=true;const D=draftsGet();let n=0;
+  Object.entries(D).forEach(([id,o])=>{const d=o&&o.m;if(!d||!Array.isArray(d.bl)){delete D[id];return}const m=MEMOS.find(x=>x.id===id);
+    if(m&&(m.del||(+m.up||0)>=(+d.up||0)||memoKey(m)===memoKey({...m,ti:d.ti,bl:d.bl}))){delete D[id];return}
+    if(MM.open&&MM.id===id)return;
+    const back=memoClean({...d,up:Date.now()},"memo_"+id);if(!back){delete D[id];return}
+    const i=MEMOS.findIndex(x=>x.id===id);if(i>=0)MEMOS[i]=back;else MEMOS.push(back);put("memo_"+id,memoDoc(back));n++});
+  draftsSet(D);if(n){renderMemos();toast(n===1?tx("En anteckning som inte hann sparas är återställd","A note that had not been saved is back"):tx(`${n} anteckningar som inte hann sparas är återställda`,`${n} notes that had not been saved are back`),5000)}}
+const _watchNew30=watchNew;watchNew=function(){_watchNew30.apply(this,arguments);try{setTimeout(draftsRestore,1500)}catch(e){}};
+setTimeout(()=>{if(window.KK&&KK.mode==="local")draftsRestore()},2500);
+/* A note deleted for good leaves no copy behind. */
+const _del30=del;del=function(id){if(/^memo_/.test(id)){const D=draftsGet(),k=id.slice(5);if(D[k]){delete D[k];draftsSet(D)}}return _del30.apply(this,arguments)};
+/* ---------- Pictures: several at once, size, side, and a gallery ----------
+   Choosing several pictures asks how to place them: in a grid, as a gallery you swipe through, as a gallery at the
+   very top of the note, or one under the other. A single picture is tapped to choose it: then it can be made smaller
+   or larger with the corner handle and placed left, centre or right. Tapping a chosen picture shows it large. */
+function imgPrep(f){return new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const max=1400,k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    let q=.8,data=c.toDataURL("image/jpeg",q);while(data.length>850000&&q>.4){q-=.12;data=c.toDataURL("image/jpeg",q)}
+    if(data.length>950000){res(null);return}const id=newId()+Math.random().toString(36).slice(2,4);MIMG[id]=data;put("mimg_"+id,{kind:"mimg",id,memo:MM.id,data,at:Date.now()});res(id)};
+  im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u})}
+async function mmAddMany(F){const at=mmCur()||mmLast;toast(tx("Förbereder bilderna…","Preparing the pictures…"),1500);
+  const ids=(await Promise.all(F.map(imgPrep))).filter(Boolean);if(!ids.length){toast(tx("Bilderna gick inte att använda","Those pictures could not be used"));return}
+  if(ids.length===1){mmInsert({t:"i",i:ids[0]},at&&at.isConnected?at:null);mmChanged();return}
+  const how=await askOpts(tx(`${ids.length} bilder`,`${ids.length} pictures`),tx("Hur ska de ligga?","How should they be placed?"),[
+    ["grid",tx("Rutnät","Grid"),tx("Små rutor bredvid varandra","Small squares side by side")],
+    ["scroll",tx("Bildspel","Gallery"),tx("En rad bilder som du sveper i sidled","A row of pictures you swipe sideways")],
+    ["top",tx("Bildspel överst","Gallery at the top"),tx("Bildspelet hamnar längst upp i anteckningen","The gallery goes at the very top of the note")],
+    ["each",tx("Bara lägg in dem","Just put them in"),tx("En bild i taget, under varandra","One picture at a time, one under the other")]]);
+  if(!MM.open)return;
+  if(how==="grid"||how==="scroll"){mmInsert({t:"g",is:ids,lay:how},at&&at.isConnected?at:null)}
+  else if(how==="top"){const g=mmBlock({t:"g",is:ids,lay:"scroll"});$("mm_body").prepend(g)}
+  else{let after=at&&at.isConnected?at:null;ids.forEach(id=>{after=mmInsert({t:"i",i:id},after)})}
+  mmChanged()}
+/* Choosing a picture: a small bar with left, centre, right, and a handle in the corner for the size. */
+function imgBar(d){document.querySelectorAll("#mm_body .mb-i.pick").forEach(x=>{if(x!==d){x.classList.remove("pick");const b=x.querySelector(".mbib");if(b)b.remove()}});if(!d)return;
+  d.classList.add("pick");if(d.querySelector(".mbib"))return;const al=d.dataset.al||"c";
+  const bar=document.createElement("div");bar.className="mbib";
+  bar.innerHTML=`<button type="button" data-ial="l" class="${al==="l"?"on":""}" aria-label="${esc(tx("Vänster","Left"))}"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 19h16M4 9h8v6H4z"/></svg></button><button type="button" data-ial="c" class="${al==="c"?"on":""}" aria-label="${esc(tx("Mitten","Centre"))}"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 19h16M8 9h8v6H8z"/></svg></button><button type="button" data-ial="r" class="${al==="r"?"on":""}" aria-label="${esc(tx("Höger","Right"))}"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 19h16M12 9h8v6h-8z"/></svg></button><span></span><button type="button" data-iw="100" aria-label="${esc(tx("Full bredd","Full width"))}"><svg viewBox="0 0 24 24"><path d="M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3"/></svg></button><button type="button" data-iopen aria-label="${esc(tx("Visa stor","Show large"))}"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><button type="button" data-idel aria-label="${esc(tx("Ta bort","Remove"))}"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>`;
+  d.appendChild(bar)}
+function imgSet(d,w,al){const box=d.querySelector(".mbim");if(w!==undefined){if(w>=99){delete d.dataset.w;box.style.width=""}else{d.dataset.w=String(Math.round(w));box.style.width=Math.round(w)+"%"}}
+  if(al!==undefined){if(al==="c")delete d.dataset.al;else d.dataset.al=al;d.querySelectorAll("[data-ial]").forEach(b=>b.classList.toggle("on",b.dataset.ial===al))}}
+$("mm_body").addEventListener("click",e=>{const d=e.target.closest(".mb-i");if(!d||!d.querySelector(".mbim"))return;
+  const a=e.target.closest("[data-ial]");if(a){e.stopPropagation();imgSet(d,undefined,a.dataset.ial);mmChanged();return}
+  const x=e.target.closest("[data-idel]");if(x){e.stopPropagation();if(!x.classList.contains("arm")){x.classList.add("arm");clearTimeout(x._t);x._t=setTimeout(()=>x.classList.remove("arm"),3000);toast(tx("Tryck igen för att ta bort bilden","Tap again to remove the picture"),2000);return}
+    d.remove();if(!$("mm_body").children.length)$("mm_body").appendChild(mmBlock({t:"p",x:""}));mmChanged();return}
+  const w=e.target.closest("[data-iw]");if(w){e.stopPropagation();imgSet(d,100,undefined);mmChanged();return}
+  if(e.target.closest("[data-iopen]")||(e.target.tagName==="IMG"&&d.classList.contains("pick"))){const im=d.querySelector("img");$("mv_i").src=im.src;$("mv").classList.add("on");return}
+  if(e.target.tagName==="IMG"){const a2=mmKbField();if(a2)a2.blur();imgBar(d)}});
+document.addEventListener("pointerdown",e=>{if(!e.target.closest("#mm_body .mb-i.pick"))imgBar(null)},true);
+/* The corner handle: drag to make the picture smaller or larger. */
+$("mm_body").addEventListener("pointerdown",e=>{const h=e.target.closest(".mb-i.pick .mbrz");if(!h)return;e.preventDefault();e.stopPropagation();
+  const d=h.closest(".mb-i"),box=d.querySelector(".mbim"),full=d.clientWidth,x0=e.clientX,w0=box.getBoundingClientRect().width,al=d.dataset.al||"c";
+  const k=al==="r"?-1:al==="c"?2:1;
+  const mv=ev=>{const w=Math.max(.25*full,Math.min(full,w0+(ev.clientX-x0)*k));imgSet(d,w/full*100,undefined)};
+  const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);mmChanged()};
+  addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)},true);
+/* A gallery: tap a picture to see it large; ⋯ changes how it is laid out, splits it into single pictures, or removes it. */
+$("mm_body").addEventListener("click",async e=>{const d=e.target.closest(".mb-g");if(!d)return;
+  const im=e.target.closest(".mbgal img");if(im){$("mv_i").src=im.src;$("mv").classList.add("on");return}
+  if(!e.target.closest(".mbgo"))return;e.stopPropagation();const lay=d.dataset.lay;
+  const v=await askOpts(tx("Bilderna","The pictures"),"",[[lay==="grid"?"scroll":"grid",lay==="grid"?tx("Gör till bildspel","Make it a gallery"):tx("Gör till rutnät","Make it a grid"),lay==="grid"?tx("En rad du sveper i sidled","A row you swipe sideways"):tx("Små rutor bredvid varandra","Small squares side by side")],
+    ["top",tx("Flytta längst upp","Move to the top"),""],["split",tx("Dela upp i separata bilder","Split into single pictures"),tx("Sedan kan du ändra storlek och sida på var och en","Then you can change size and side for each")],["del",tx("Ta bort bilderna","Remove the pictures"),"",true]]);
+  if(!v||!d.isConnected)return;const is=d.dataset.is.split(",").filter(Boolean);
+  if(v==="grid"||v==="scroll"){const n=mmBlock({t:"g",is,lay:v,b:d.dataset.b});d.replaceWith(n)}
+  else if(v==="top"){$("mm_body").prepend(d)}
+  else if(v==="split"){let after=d;is.forEach(i=>{const n=mmBlock({t:"i",i});after.after(n);after=n});d.remove()}
+  else if(v==="del"){d.remove();if(!$("mm_body").children.length)$("mm_body").appendChild(mmBlock({t:"p",x:""}))}
+  mmChanged()});
 </script>
 
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>

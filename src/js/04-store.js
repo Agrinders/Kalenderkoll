@@ -18,7 +18,13 @@ let PDOCS={},pcol=null,PMEMOS=[],PIMG={};
 let MEMOS=[],MIMG={};
 /* Every write is counted until the shared copy has it, so the top bar can show "Sparar…" or "Offline". */
 let WAIT=0;function track(pr){if(!pr||!pr.then)return pr;WAIT++;syncShow();return pr.finally(()=>{WAIT--;syncShow()})}
-function put(id,v){MINE.add(id);DOCS[id]=copy(v);if(col)track(col.doc(id).set(v)).catch(()=>toast(tx("Kunde inte spara. Försök igen.","Could not save. Try again.")))}
+/* What is sent is plain data: no empty values, no broken letters (half an emoji), nothing the database refuses.
+   A refusal is told, never left hanging. */
+const LONE=/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+function cleanDoc(v){return JSON.parse(JSON.stringify(v,(k,x)=>typeof x==="string"?x.replace(LONE,""):typeof x==="number"&&!Number.isFinite(x)?0:x))}
+function put(id,v){MINE.add(id);try{v=cleanDoc(v)}catch(e){}DOCS[id]=copy(v);if(!col)return Promise.resolve();
+  const bad=()=>toast(tx("Kunde inte spara. Försök igen.","Could not save. Try again."));
+  try{return track(col.doc(id).set(v)).then(()=>true,e=>{bad();try{console.error("save",id,e)}catch(x){}return false})}catch(e){bad();try{console.error("save",id,e)}catch(x){}return Promise.resolve(false)}}
 function del(id){const before=copy(DOCS[id]);delete DOCS[id];if(col)track(col.doc(id).delete()).catch(()=>{});return before}
 /* After a delete, the notice gets an Undo button that puts the record back. */
 function undoable(e,ids){const was=ids.map(id=>[id,del(id)]).filter(x=>x[1]);if(!e||!was.length)return;const b=document.createElement("button");b.className="tundo";b.textContent=tx("Ångra","Undo");

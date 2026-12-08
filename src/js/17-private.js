@@ -10,10 +10,10 @@ const privMemo=id=>!!(MEMOS.find(m=>m.id===id&&m.priv)||(MM&&MM.m&&MM.m.id===id&
 const isPriv=(id,v)=>v?(v.kind==="memo"&&!!v.priv)||(v.kind==="mimg"&&privMemo(v.memo)):(id in PDOCS);
 /* Saving and removing go to the right place. */
 /* The private list is updated right away, so a shared update arriving first never makes a private note look gone. */
-const _put0=put;put=function(id,v){if(isPriv(id,v)){MINE.add(id);PDOCS[id]=copy(v);if(v.kind==="memo"){const m=memoClean(v,id.slice(5));if(m){m.priv=1;PMEMOS=PMEMOS.filter(x=>x.id!==m.id).concat([m])}}else if(v.kind==="mimg")PIMG[String(v.id)]=v.data;if(pcol)track(pcol.doc(id).set(v)).catch(()=>toast(tx("Kunde inte spara. Försök igen.","Could not save. Try again.")));return}_put0(id,v)};
+const _put0=put;put=function(id,v){if(isPriv(id,v)){MINE.add(id);try{v=cleanDoc(v)}catch(e){}PDOCS[id]=copy(v);if(v.kind==="memo"){const m=memoClean(v,id.slice(5));if(m){m.priv=1;PMEMOS=PMEMOS.filter(x=>x.id!==m.id).concat([m])}}else if(v.kind==="mimg")PIMG[String(v.id)]=v.data;const bad=()=>toast(tx("Kunde inte spara. Försök igen.","Could not save. Try again."));if(!pcol)return Promise.resolve(true);try{return track(pcol.doc(id).set(v)).then(()=>true,()=>{bad();return false})}catch(e){bad();return Promise.resolve(false)}}return _put0(id,v)};
 const _del0=del;del=function(id){if(id in PDOCS&&!(id in DOCS)){const before=copy(PDOCS[id]);delete PDOCS[id];if(id.startsWith("memo_"))PMEMOS=PMEMOS.filter(x=>x.id!==id.slice(5));if(pcol)track(pcol.doc(id).delete()).catch(()=>{});return before}return _del0(id)};
 /* Moving a note between shared and private: it is written to the new place first, then removed from the old one. */
-async function memoMove(m,toPriv){const imgs=m.bl.filter(b=>b.t==="i").map(b=>b.i),wasShared=!m.priv;
+async function memoMove(m,toPriv){const imgs=blFlat(m.bl).filter(b=>b.t==="i").map(b=>b.i),wasShared=!m.priv;
   const nm={...m,priv:toPriv?1:0,up:Date.now()};
   if(toPriv){imgs.forEach(i=>{const d=DOCS["mimg_"+i];if(d){PDOCS["mimg_"+i]=copy(d);pcol&&pcol.doc("mimg_"+i).set(d);_del0("mimg_"+i)}});pcol&&pcol.doc("memo_"+m.id).set(memoDoc(nm));PDOCS["memo_"+m.id]=memoDoc(nm);_del0("memo_"+m.id)}
   else{imgs.forEach(i=>{const d=PDOCS["mimg_"+i];if(d){col&&col.doc("mimg_"+i).set(d);delete PDOCS["mimg_"+i];pcol&&pcol.doc("mimg_"+i).delete()}});col&&col.doc("memo_"+m.id).set(memoDoc(nm));delete PDOCS["memo_"+m.id];pcol&&pcol.doc("memo_"+m.id).delete()}

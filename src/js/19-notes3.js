@@ -41,5 +41,5 @@ window.addEventListener("resize",()=>{if(!$("mm_fd").hidden&&FDQ)fdMarkAll()});
 /* Text, pictures and links can be moved too, not only list points. Pictures and links show a grip;
    a paragraph shows its grip at the right edge while you write in it. They step over whole lists, never into one. */
 const _mbBlock19=mmBlock;mmBlock=function(b){const d=_mbBlock19(b);
-  if((b.t==="p"||b.t==="i"||(b.t==="l"&&b.u))&&!d.querySelector(".mbgrip")){const g=document.createElement("span");g.className="mbgrip";g.setAttribute("aria-label",tx("Håll och dra för att flytta","Hold and drag to move"));g.innerHTML=GRIP;d.appendChild(g)}
+  if((b.t==="p"||b.t==="i"||b.t==="g"||(b.t==="l"&&b.u))&&!d.querySelector(".mbgrip")){const g=document.createElement("span");g.className="mbgrip";g.setAttribute("aria-label",tx("Håll och dra för att flytta","Hold and drag to move"));g.innerHTML=GRIP;d.appendChild(g)}
   return d};

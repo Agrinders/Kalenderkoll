@@ -44,7 +44,7 @@
     const[A,Au,F]=await Promise.race([Promise.all([import(SDK+"firebase-app.js"),import(SDK+"firebase-auth.js"),import(SDK+"firebase-firestore.js")]),timeout(12000)]);
     const app=A.initializeApp(CFG),auth=Au.getAuth(app);
     const user=await Promise.race([new Promise((res,rej)=>{const un=Au.onAuthStateChanged(auth,u=>{if(u){un();res(u)}});Au.signInAnonymously(auth).catch(rej)}),timeout(15000)]);
-    let fs;try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){fs=F.getFirestore(app)}
+    let fs;try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentSingleTabManager()})})}catch(e2){fs=F.getFirestore(app)}}
     /* Joining from a link. If this phone already has its own calendar, the app asks first. */
     if(joinCode&&joinCode!==space){const ok=!space||(window.KK_askJoin?await window.KK_askJoin():true);if(ok){space=joinCode;ls.set(SKEY,space);ls.set("kalenderkoll.joining","1")}}
     const fresh2=!space;if(!space){space=newCode();ls.set(SKEY,space)}

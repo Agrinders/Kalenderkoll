@@ -48,7 +48,8 @@ async function memoDup(){if(!MM.m)return;mmSave();const src=MEMOS.find(x=>x.id==
   const how=await askOpts(tx("Duplicera","Duplicate"),"",[["copy",tx("Exakt kopia","Exact copy"),tx("Allt följer med, även bockarna","Everything comes along, ticks too")],["tpl",tx("Som mall","As a template"),tx("Alla bockar tas bort så listan kan användas igen","All ticks are removed so the list can be used again")]]);if(!how)return;
   const now=Date.now(),id=newId(),imgs={};
   const bl=src.bl.map(b=>{const c=JSON.parse(JSON.stringify(b));c.b=bid();c.tm=now;if(how==="tpl"&&c.t==="c"){c.d=false;delete c.db;delete c.dt}
-    if(c.t==="i"){const ni=newId()+Math.random().toString(36).slice(2,5);imgs[ni]=c.i;c.i=ni}return c});
+    if(c.t==="i"){const ni=newId()+Math.random().toString(36).slice(2,5);imgs[ni]=c.i;c.i=ni}
+    if(c.t==="g")c.is=c.is.map(oi=>{const ni=newId()+Math.random().toString(36).slice(2,5);imgs[ni]=oi;return ni});return c});
   const ti=src.ti.trim()?(how==="tpl"?src.ti:tx("Kopia av ","Copy of ")+src.ti).slice(0,120):"";
   const m={id,priv:src.priv?1:0,pin:0,ti,tu:now,gone:[],bl,at:now,up:now,by:ME||"",ub:ME||"",...(src.tags&&src.tags.length?{tags:[...src.tags]}:{})};
   MEMOS.push(JSON.parse(JSON.stringify(m)));put("memo_"+id,memoDoc(m));

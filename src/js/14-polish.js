@@ -37,7 +37,7 @@ const _plain2=mmPlain;mmPlain=function(){return richPlain(_plain2())};
 
 /* ---------- Notes list: search, sort, pin, and a clean summary ---------- */
 let MSORT="up";try{MSORT=localStorage.getItem("kalenderkoll.msort")||"up"}catch(e){}
-function memoSum(m){const T=m.bl,txt=b=>richPlain(b.x||"").replace(/\s+/g," ").trim();let title=m.ti.trim(),used=null;
+function memoSum(m){const T=blFlat(m.bl),txt=b=>richPlain(b.x||"").replace(/\s+/g," ").trim();let title=m.ti.trim(),used=null;
   if(!title){used=T.find(b=>(b.t==="p"||b.t==="lh"||b.t==="c")&&txt(b));title=used?txt(used):tx("Ny anteckning","New note")}
   const p=T.find(b=>b!==used&&b.t==="p"&&txt(b)),C=T.filter(b=>b.t==="c"&&!b.m),LH=T.filter(b=>b.t==="lh"),I=T.filter(b=>b.t==="i"&&MIMG[b.i]),lk=T.find(b=>b.t==="l");
   const lists=LH.length?LH.length+" "+tx(LH.length===1?"lista":"listor",LH.length===1?"list":"lists"):"";
@@ -69,7 +69,7 @@ $("mm_more").onclick=async()=>{if(!MM.m)return;mmSave();
   else if(v==="saveas"){const f=await askOpts(tx("Spara som","Save as"),"",[["pdf","PDF",tx("Sidor i A4, bra att skriva ut eller skicka","A4 pages, good to print or send")],["img",tx("Bild","Picture"),tx("En lång bild, lätt att dela i en chatt","One long picture, easy to share in a chat")],["html",tx("Webbsida","Web page"),tx("Öppnas i webbläsaren, med länkar som går att trycka på","Opens in the browser, with links you can tap")]]);
     if(f){toast(tx("Sparar…","Saving…"),1500);if(f==="pdf")mmPdf();else if(f==="img")mmImage();else mmExport()}}};
 /* The picture is drawn line by line on a canvas: title, text with its styles, lists, links and photos. */
-async function mmCanvas(forPdf){const cuts=[],boxes=[];const ti=$("mm_ti").value.trim(),bl=mmRead(),W=1080,P=72,cw=W-2*P,dark=false;
+async function mmCanvas(forPdf){const cuts=[],boxes=[];const ti=$("mm_ti").value.trim(),bl=blFlat(mmRead()),W=1080,P=72,cw=W-2*P,dark=false;
   const fam={sf:"Fraunces, Georgia, serif",h:"Caveat, cursive",r:"Nunito, sans-serif",m:"'DM Mono', monospace"},UI="Figtree, system-ui, sans-serif";
   const c=document.createElement("canvas"),g=c.getContext("2d");const ops=[];let y=P;
   const wrap=(text,font,size,lh,color,x0,width,deco)=>{g.font=font;const words=String(text).split(/(\s+)/);let line="";const lines=[];
@@ -94,8 +94,8 @@ async function mmCanvas(forPdf){const cuts=[],boxes=[];const ti=$("mm_ti").value
       if(b.ds){wrap(b.ds,`400 28px ${UI}`,28,40,"#867d8c",x0,cw-56);y+=4}
       if(tot.has(b)){y+=8;const yy=y,t=fmtKr(tot.get(b));ops.push(()=>{g.fillStyle="#e3dce6";g.fillRect(P,yy,cw,2);g.font=`500 28px ${UI}`;g.fillStyle="#867d8c";g.fillText(tx("Totalt","Total"),P,yy+40);g.font=`700 32px ${UI}`;g.fillStyle="#2a2530";g.textAlign="right";g.fillText(t,P+cw,yy+40);g.textAlign="left"});y+=56;cuts.push(y)}}
     else if(b.t==="l"){wrap("↗ "+b.u,`600 30px ${UI}`,30,46,"#8a72ee",P,cw);y+=6}
-    else if(b.t==="i"&&MIMG[b.i]){const im=new Image();im.src=MIMG[b.i];try{await im.decode()}catch(e){continue}const h=Math.round(cw*im.height/im.width),yy=y+10;
-      ops.push(()=>{g.save();g.beginPath();g.roundRect(P,yy,cw,h,28);g.clip();g.drawImage(im,P,yy,cw,h);g.restore()});y+=h+30}}
+    else if(b.t==="i"&&MIMG[b.i]){const im=new Image();im.src=MIMG[b.i];try{await im.decode()}catch(e){continue}const iw=Math.round(cw*(b.w||100)/100),ix=b.al==="r"?P+cw-iw:b.al==="l"||!b.w?P:P+(cw-iw)/2,h=Math.round(iw*im.height/im.width),yy=y+10;
+      ops.push(()=>{g.save();g.beginPath();g.roundRect(ix,yy,iw,h,28);g.clip();g.drawImage(im,ix,yy,iw,h);g.restore()});y+=h+30}}
   y+=P;c.width=W;c.height=Math.min(y,30000);g.fillStyle="#fffcfd";g.fillRect(0,0,W,c.height);g.textBaseline="alphabetic";ops.forEach(f=>f());
   const name=(ti||tx("Anteckning","Note")).replace(/[\\/:*?"<>|]+/g," ").trim().slice(0,60);return{c,cuts,boxes,name}}
 async function mmImage(){const r=await mmCanvas();saveB64(r.name+".png",r.c.toDataURL("image/png"))}

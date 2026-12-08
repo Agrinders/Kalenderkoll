@@ -2,10 +2,12 @@
    A note has a title and a list of blocks: text, to-do items, links and pictures.
    It saves itself while you write; an empty note is removed when you leave it. */
 /* var, so the list can be drawn while the app is still starting. */
-var MFONT={sf:"Serif",h:"Skrivstil",r:"Rund",m:"Mono"},MB_T=["p","c","l","i","lh"],MCOL={r:"#e5484d",o:"#ee8a2a",y:"#c99a0e",g:"#2f9e63",b:"#3b82f6",v:"#8a72ee",p:"#e0559c",s:"#8b8494"},URLRE=/https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/gi;
+var MFONT={sf:"Serif",h:"Skrivstil",r:"Rund",m:"Mono"},MB_T=["p","c","l","i","lh","g"],MCOL={r:"#e5484d",o:"#ee8a2a",y:"#c99a0e",g:"#2f9e63",b:"#3b82f6",v:"#8a72ee",p:"#e0559c",s:"#8b8494"},URLRE=/https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/gi;
 function memoClean(v,fid){const id=String(v.id||fid);if(!id)return null;
-  const bl=(Array.isArray(v.bl)?v.bl:[]).slice(0,400).map((b,ix)=>b&&MB_T.includes(b.t)?(b.t==="p"?{t:"p",x:String(b.x||"").slice(0,20000),...(b.s==="h1"||b.s==="h2"?{s:b.s}:{}),...(MCOL[b.k]?{k:b.k}:{}),...(MFONT[b.f]?{f:b.f}:{})}:b.t==="c"?{t:"c",x:String(b.x||"").slice(0,500),d:!!b.d,...(MCOL[b.k]?{k:b.k}:{}),...(MFONT[b.f]?{f:b.f}:{}),...(b.m==="b"||b.m==="n"?{m:b.m}:{}),...(typeof b.ds==="string"&&b.ds?{ds:b.ds.slice(0,1000)}:{}),...(Number.isFinite(+b.pr)&&b.pr!==""&&b.pr!==null?{pr:Math.round(+b.pr*100)/100}:{}),...(b.od?{od:1}:{}),...(b.op?{op:1}:{}),...(b.d&&(b.db==="a"||b.db==="b")?{db:b.db}:{}),...(b.d&&+b.dt>0?{dt:+b.dt}:{})}:b.t==="lh"?{t:"lh",x:String(b.x||"").slice(0,200),...(b.od?{od:1}:{}),...(b.op?{op:1}:{}),...(MCOL[b.k]?{k:b.k}:{}),...(MFONT[b.f]?{f:b.f}:{})}:b.t==="l"?(/^https?:\/\//i.test(b.u||"")?{t:"l",u:String(b.u).slice(0,2000)}:null):(typeof b.i==="string"&&b.i?{t:"i",i:b.i}:null)):null).map((x,ix)=>x&&{...x,b:typeof v.bl[ix].b==="string"&&v.bl[ix].b?v.bl[ix].b.slice(0,24):"o"+ix,tm:+v.bl[ix].tm||0}).filter(Boolean);
+  const bl=(Array.isArray(v.bl)?v.bl:[]).slice(0,400).map((b,ix)=>b&&MB_T.includes(b.t)?(b.t==="p"?{t:"p",x:String(b.x||"").slice(0,20000),...(b.s==="h1"||b.s==="h2"?{s:b.s}:{}),...(MCOL[b.k]?{k:b.k}:{}),...(MFONT[b.f]?{f:b.f}:{})}:b.t==="c"?{t:"c",x:String(b.x||"").slice(0,500),d:!!b.d,...(MCOL[b.k]?{k:b.k}:{}),...(MFONT[b.f]?{f:b.f}:{}),...(b.m==="b"||b.m==="n"?{m:b.m}:{}),...(typeof b.ds==="string"&&b.ds?{ds:b.ds.slice(0,1000)}:{}),...(Number.isFinite(+b.pr)&&b.pr!==""&&b.pr!==null?{pr:Math.round(+b.pr*100)/100}:{}),...(b.od?{od:1}:{}),...(b.op?{op:1}:{}),...(b.d&&(b.db==="a"||b.db==="b")?{db:b.db}:{}),...(b.d&&+b.dt>0?{dt:+b.dt}:{})}:b.t==="lh"?{t:"lh",x:String(b.x||"").slice(0,200),...(b.od?{od:1}:{}),...(b.op?{op:1}:{}),...(MCOL[b.k]?{k:b.k}:{}),...(MFONT[b.f]?{f:b.f}:{})}:b.t==="l"?(/^https?:\/\//i.test(b.u||"")?{t:"l",u:String(b.u).slice(0,2000)}:null):b.t==="g"?(Array.isArray(b.is)&&b.is.filter(x=>typeof x==="string"&&x).length?{t:"g",is:b.is.filter(x=>typeof x==="string"&&x).slice(0,20),lay:b.lay==="scroll"?"scroll":"grid"}:null):(typeof b.i==="string"&&b.i?{t:"i",i:b.i,...(+b.w>=20&&+b.w<100?{w:Math.round(+b.w)}:{}),...(b.al==="l"||b.al==="r"?{al:b.al}:{})}:null)):null).map((x,ix)=>x&&{...x,b:typeof v.bl[ix].b==="string"&&v.bl[ix].b?v.bl[ix].b.slice(0,24):"o"+ix,tm:+v.bl[ix].tm||0}).filter(Boolean);
   return{id,priv:v.priv?1:0,pin:+v.pin||0,ti:String(v.ti||"").slice(0,120),tu:+v.tu||0,gone:Array.isArray(v.gone)?v.gone.filter(x=>typeof x==="string").slice(-500):[],bl,del:+v.del||0,at:+v.at||0,up:+v.up||+v.at||0,by:v.by==="a"||v.by==="b"?v.by:"",ub:v.ub==="a"||v.ub==="b"?v.ub:""}}
+/* Pictures in a gallery count as pictures everywhere: in previews, copies, saved files and clean-ups. */
+function blFlat(bl){return(bl||[]).flatMap(b=>b&&b.t==="g"?(b.is||[]).map(i=>({t:"i",i,b:b.b,tm:b.tm})):[b])}
 /* A fingerprint of a note's content, to tell whether a copy is one this phone has already handled. */
 function memoKey(m){return m?m.ti+"\u0002"+(m.tu||0)+"\u0002"+(m.bl||[]).map(b=>b.b+":"+(b.tm||0)+":"+mbSig(b)).join("|")+"\u0002"+(m.gone||[]).length+"\u0002"+(m.del||0):""}
 var memoDoc=m=>({kind:"memo",id:m.id,...(m.priv?{priv:1}:{}),pin:m.pin||0,ti:m.ti,tu:m.tu||0,gone:m.gone||[],bl:m.bl,at:m.at,up:m.up,by:m.by,ub:m.ub,...(m.del?{del:m.del}:{})});
@@ -19,13 +21,13 @@ function renderMemos(){const el=$("t_memos");if(!el)return;const L=[...MEMOS].fi
   let h=`<div class="mmlh"><h3>${tx("Anteckningar","Notes")}</h3><button class="btn sm" id="mm_new" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${tx("Ny","New")}</button></div>`;
   if(!L.length)h+=`<div class="mmempty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7.5L19 8v11.5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M14 3.5V8h5M9 12.5h6M9 16h4"/></svg><p>${tx("Skriv ner idéer, listor, länkar och bilder. Ni ser dem båda.","Write down ideas, lists, links and pictures. You both see them.")}</p></div>`;
   else h+=`<div class="mml">${L.map(m=>{const txt=m.bl.filter(b=>b.t==="p"||b.t==="c"||b.t==="lh").map(b=>b.x).join(" ").replace(/\s+/g," ").trim(),first=m.ti.trim()||txt.split(" ").slice(0,8).join(" ")||tx("Ny anteckning","New note"),
-      img=m.bl.find(b=>b.t==="i"&&MIMG[b.i]),C=m.bl.filter(b=>b.t==="c"),nd2=C.filter(b=>b.d).length,lk=m.bl.find(b=>b.t==="l"),rest=m.ti.trim()?txt:txt.split(" ").slice(8).join(" ");
+      img=blFlat(m.bl).find(b=>b.t==="i"&&MIMG[b.i]),C=m.bl.filter(b=>b.t==="c"),nd2=C.filter(b=>b.d).length,lk=m.bl.find(b=>b.t==="l"),rest=m.ti.trim()?txt:txt.split(" ").slice(8).join(" ");
       return `<button class="mmi" data-memo="${esc(m.id)}" type="button"><span class="mmit"><b>${esc(first)}</b><small><em>${esc(whenTxt(m.up))}</em>${esc(rest||(lk?host(lk.u):img?tx("Bild","Picture"):""))}</small>${C.length||lk?`<span class="mmtags">${C.length?`<i class="${nd2===C.length?"ok":""}">☑ ${nd2}/${C.length}</i>`:""}${lk?`<i>↗ ${esc(host(lk.u))}</i>`:""}</span>`:""}</span>${img?`<span class="mmth" style="background-image:url('${MIMG[img.i]}')"></span>`:""}</button>`}).join("")}</div>`;
   if(D.length){h+=`<button class="mmtrash" data-mmtrash type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>${tx("Nyligen raderade","Recently deleted")} (${D.length})<span>${MMDEL?"▴":"▾"}</span></button>`;
     if(MMDEL)h+=`<div class="mml del">${D.map(m=>{const left=Math.max(1,30-Math.floor((Date.now()-m.del)/864e5));return `<div class="mmi"><span class="mmit"><b>${esc(m.ti.trim()||tx("Utan rubrik","Untitled"))}</b><small>${tx(`Raderas för alltid om ${left} dagar`,`Deleted for good in ${left} days`)}</small></span><button class="btn sm ghost" data-mmback="${esc(m.id)}" type="button">${tx("Återställ","Restore")}</button><button class="lnk bad" data-mmgone="${esc(m.id)}" type="button">${tx("Radera","Delete")}</button></div>`}).join("")}</div>`}
   el.innerHTML=h;if(MM&&MM.open)mmMaybeRefresh();mmPurge()}
 /* Notes in Recently deleted are removed for good after 30 days. */
-function mmPurge(){const old=MEMOS.filter(m=>m.del&&Date.now()-m.del>30*864e5);if(!old.length)return;old.forEach(m=>{del("memo_"+m.id);m.bl.filter(b=>b.t==="i").forEach(b=>del("mimg_"+b.i))});MEMOS=MEMOS.filter(m=>!old.includes(m))}
+function mmPurge(){const old=MEMOS.filter(m=>m.del&&Date.now()-m.del>30*864e5);if(!old.length)return;old.forEach(m=>{del("memo_"+m.id);blFlat(m.bl).filter(b=>b.t==="i").forEach(b=>del("mimg_"+b.i))});MEMOS=MEMOS.filter(m=>!old.includes(m))}
 
 /* ---------- The editor ---------- */
 var MM={open:false,id:"",m:null,dirty:false,t:0,loadedUp:0};
@@ -35,7 +37,8 @@ function mmBlock(b){const d=document.createElement("div");d.className="mb mb-"+b
   else if(b.t==="c"){d.innerHTML=`<span class="mbmk"></span><button type="button" class="mbck${b.d?" on":""}" aria-label="${esc(tx("Klar","Done"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 12.5 3.6 3.6 7.4-8"/></svg></button><input type="text" maxlength="500">`;d.lastChild.value=b.x;if(b.d&&!b.m)d.classList.add("done")}
   else if(b.t==="l"){if(b.u){d.dataset.u=b.u;d.innerHTML=`<a href="${esc(b.u)}" target="_blank" rel="noopener noreferrer" class="mbl"><span class="mblf">${esc((host(b.u)[0]||"?").toUpperCase())}</span><span class="mblt"><b>${esc(host(b.u))}</b><small>${esc(b.u)}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></a><button type="button" class="mbx" aria-label="${esc(tx("Ta bort","Remove"))}">×</button>`}
     else{d.innerHTML=`<input type="url" class="mblin" inputmode="url" placeholder="${esc(tx("Klistra in eller skriv en länk","Paste or type a link"))}">`}}
-  else if(b.t==="i"){d.dataset.i=b.i;d.innerHTML=MIMG[b.i]?`<img src="${MIMG[b.i]}" alt=""><button type="button" class="mbx" aria-label="${esc(tx("Ta bort","Remove"))}">×</button>`:`<span class="mbwait">${tx("Bilden laddas…","Loading picture…")}</span>`}
+  else if(b.t==="i"){d.dataset.i=b.i;if(b.w)d.dataset.w=b.w;if(b.al)d.dataset.al=b.al;d.innerHTML=MIMG[b.i]?`<div class="mbim"${b.w?` style="width:${b.w}%"`:""}><img src="${MIMG[b.i]}" alt=""><span class="mbrz" aria-hidden="true"></span></div><button type="button" class="mbx" aria-label="${esc(tx("Ta bort","Remove"))}">×</button>`:`<span class="mbwait">${tx("Bilden laddas…","Loading picture…")}</span>`}
+  else if(b.t==="g"){d.dataset.is=b.is.join(",");d.dataset.lay=b.lay||"grid";d.dataset.n=Math.min(b.is.length,9);d.innerHTML=`<div class="mbgal">${b.is.map(i=>MIMG[i]?`<img src="${MIMG[i]}" alt="" data-gi="${esc(i)}">`:`<span class="mbwait" data-gi="${esc(i)}"></span>`).join("")}</div><button type="button" class="mbgo" aria-label="${esc(tx("Bildspel","Gallery"))}">⋯</button>`}
   return d}
 function mmGrow(t){t.style.height="auto";t.style.height=t.scrollHeight+"px"}
 function mmLinks(d){const t=d.querySelector("textarea"),box=d.querySelector(".mblinks");if(!t||!box)return;const U=[...new Set(t.value.match(URLRE)||[])].slice(0,6);
@@ -43,7 +46,7 @@ function mmLinks(d){const t=d.querySelector("textarea"),box=d.querySelector(".mb
 function mmRead(){const bl=[],E=[...$("mm_body").querySelectorAll(":scope>.mb")];E.forEach((d,ix)=>{const t=d.dataset.t;let b=null;
   const k={...(d.dataset.k&&MCOL[d.dataset.k]?{k:d.dataset.k}:{}),...(d.dataset.f&&MFONT[d.dataset.f]?{f:d.dataset.f}:{})};
   if(t==="p")b={t:"p",x:d.querySelector("textarea").value,...(d.dataset.s?{s:d.dataset.s}:{}),...k};else if(t==="c")b={t:"c",x:d.querySelector("input").value,d:!d.dataset.m&&d.classList.contains("done"),...k,...(d.dataset.m?{m:d.dataset.m}:{}),...itemExtra(d)};else if(t==="lh")b={t:"lh",x:d.querySelector("input").value,...k,...(d.dataset.od?{od:1}:{}),...(d.dataset.op?{op:1}:{})};
-  else if(t==="l"&&d.dataset.u)b={t:"l",u:d.dataset.u};else if(t==="i"&&d.dataset.i)b={t:"i",i:d.dataset.i};if(!b)return;
+  else if(t==="l"&&d.dataset.u)b={t:"l",u:d.dataset.u};else if(t==="i"&&d.dataset.i)b={t:"i",i:d.dataset.i,...(+d.dataset.w>=20&&+d.dataset.w<100?{w:+d.dataset.w}:{}),...(d.dataset.al==="l"||d.dataset.al==="r"?{al:d.dataset.al}:{})};else if(t==="g"&&d.dataset.is)b={t:"g",is:d.dataset.is.split(",").filter(Boolean),lay:d.dataset.lay==="scroll"?"scroll":"grid"};if(!b)return;
   /* Each line has its own id and the time it last changed, so two phones can be merged line by line. */
   const sg=mbSig(b);if(sg!==d._sig){d._sig=sg;d._u=Date.now()}
   /* Empty lines nobody has written in (the line at the end, and the "Skriv något" line between lists) are not saved. */
@@ -66,7 +69,7 @@ function mmSave(){clearTimeout(MM.t);if(!MM.m)return;const mine=mmMine();if(!MM.
   const i=MEMOS.findIndex(x=>x.id===m.id),c=JSON.parse(JSON.stringify(m));if(i>=0)MEMOS[i]=c;else MEMOS.push(c);
   put("memo_"+m.id,memoDoc(m));MM.loadedUp=m.up;MM.lastKey=memoKey(m);if(th)mmReconcile(mg);mmMeta();$("mm_st").textContent=tx("Sparat","Saved");setTimeout(()=>{if(!MM.dirty)$("mm_st").textContent=""},1400)}
 /* Pictures no note uses any more are removed. */
-function mmSweep(){const used=new Set(MEMOS.flatMap(m=>m.bl.filter(b=>b.t==="i").map(b=>b.i)));Object.keys(DOCS).filter(k=>k.startsWith("mimg_")&&!used.has(k.slice(5))&&Date.now()-(+(DOCS[k]||{}).at||0)>60000).forEach(k=>{del(k);delete MIMG[k.slice(5)]})}
+function mmSweep(){const used=new Set(MEMOS.flatMap(m=>blFlat(m.bl).filter(b=>b.t==="i").map(b=>b.i)));Object.keys(DOCS).filter(k=>k.startsWith("mimg_")&&!used.has(k.slice(5))&&Date.now()-(+(DOCS[k]||{}).at||0)>60000).forEach(k=>{del(k);delete MIMG[k.slice(5)]})}
 function closeMM(){if(!MM.open)return;mmSave();const m=MM.m;MM.open=false;$("mm").classList.remove("on");document.body.classList.remove("mmopen");document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
   if(m&&memoEmpty(m)&&MEMOS.some(x=>x.id===m.id)){MEMOS=MEMOS.filter(x=>x.id!==m.id);del("memo_"+m.id)}
   MM.m=null;setTimeout(mmSweep,1500);renderMemos()}
@@ -78,7 +81,8 @@ function mmMaybeRefresh(){const m=MEMOS.find(x=>x.id===MM.id);
   if(memoKey(m)!==MM.lastKey&&m!==MM.m){const mine=mmMine(),mg=mmMerge(mine,m);MM.loadedUp=m.up;MM.lastKey=memoKey(m);MM.m={...m,ti:mg.ti,tu:mg.tu,bl:mg.bl,gone:mg.gone};MM.saved=new Set(m.bl.map(b=>b.b));mmReconcile(mg);mmMeta();
     /* If this phone has lines the shared copy lacks, they are saved again so nothing is lost. */
     const key=L=>L.map(b=>b.b+":"+mbSig(b)+":"+(b.tm||0)).join("|");if(key(mg.bl)!==key(m.bl)||mg.ti!==m.ti){MM.dirty=true;clearTimeout(MM.t);MM.t=setTimeout(mmSave,500)}}
-  $("mm_body").querySelectorAll(".mb-i").forEach(d=>{if(d.querySelector(".mbwait")&&MIMG[d.dataset.i]&&d!==mmCur())d.replaceWith(mmBlock({t:"i",i:d.dataset.i,b:d.dataset.b,tm:d._u}))})}
+  $("mm_body").querySelectorAll(".mb-i").forEach(d=>{if(d.querySelector(".mbwait")&&MIMG[d.dataset.i]&&d!==mmCur())d.replaceWith(mmBlock({t:"i",i:d.dataset.i,b:d.dataset.b,tm:d._u,...(d.dataset.w?{w:+d.dataset.w}:{}),...(d.dataset.al?{al:d.dataset.al}:{})}))});
+  $("mm_body").querySelectorAll(".mb-g").forEach(d=>{if([...d.querySelectorAll(".mbwait")].some(x=>MIMG[x.dataset.gi]))d.replaceWith(mmBlock({t:"g",is:d.dataset.is.split(","),lay:d.dataset.lay,b:d.dataset.b,tm:d._u}))})}
 function mmCur(){const a=document.activeElement;return a&&a.closest?a.closest("#mm_body .mb"):null}
 function mmInsert(b,after,focus){const d=mmBlock(b),at=after||mmCur()||$("mm_body").lastElementChild;
   /* An empty text line is replaced instead of left behind. */
@@ -86,7 +90,7 @@ function mmInsert(b,after,focus){const d=mmBlock(b),at=after||mmCur()||$("mm_bod
   if(b.t!=="p"&&!d.nextElementSibling)d.after(mmBlock({t:"p",x:""})),mmGrow(d.nextElementSibling.querySelector("textarea"));
   if(focus){const f=d.querySelector("input,textarea");if(f){f.focus();const n=f.value.length;try{f.setSelectionRange(n,n)}catch(e){}}}
   if(b.t==="p")mmGrow(d.querySelector("textarea"));mmChanged();return d}
-function mmAddImages(files){[...files].filter(f=>/^image\//.test(f.type)).slice(0,10).forEach(f=>{const u=URL.createObjectURL(f),im=new Image();
+function mmAddImages(files){const F=[...files].filter(f=>/^image\//.test(f.type)).slice(0,12);if(F.length>1&&typeof mmAddMany==="function")return mmAddMany(F);F.forEach(f=>{const u=URL.createObjectURL(f),im=new Image();
   im.onload=()=>{const max=1400,k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
     let q=.8,data=c.toDataURL("image/jpeg",q);while(data.length>850000&&q>.4){q-=.12;data=c.toDataURL("image/jpeg",q)}
     if(data.length>950000){toast(tx("Bilden är för stor","The picture is too big"));return}
@@ -110,7 +114,7 @@ document.addEventListener("click",async e=>{if(!e.target.closest)return;let b;
   if(b=e.target.closest("[data-mmback]")){mmRestore(b.dataset.mmback);return}
   if(b=e.target.closest("[data-mmgone]")){const m=MEMOS.find(x=>x.id===b.dataset.mmgone);if(!m)return;
     if(!await ask(tx("Radera för alltid?","Delete for good?"),tx("Anteckningen och bilderna i den försvinner för er båda och går inte att få tillbaka.","The note and its pictures disappear for both of you and cannot be brought back."),tx("Radera för alltid","Delete for good")))return;
-    del("memo_"+m.id);m.bl.filter(x=>x.t==="i").forEach(x=>{del("mimg_"+x.i);delete MIMG[x.i]});MEMOS=MEMOS.filter(x=>x!==m);renderMemos()}});
+    del("memo_"+m.id);blFlat(m.bl).filter(x=>x.t==="i").forEach(x=>{del("mimg_"+x.i);delete MIMG[x.i]});MEMOS=MEMOS.filter(x=>x!==m);renderMemos()}});
 /* The ⋯ menu: save to the phone, copy the text, or move to Recently deleted. */
 $("mm_more").onclick=async()=>{if(!MM.m)return;mmSave();
   const v=await askOpts(MM.m.ti.trim()||tx("Anteckning","Note"),"",[["save",tx("Spara på telefonen","Save to the phone"),tx("Som en fil med text och bilder","As a file with text and pictures")],["copy",tx("Kopiera texten","Copy the text"),""],["del",tx("Radera","Delete"),tx("Hamnar i Nyligen raderade i 30 dagar","Goes to Recently deleted for 30 days"),true]]);
@@ -119,7 +123,7 @@ function mmPlain(){const m={ti:$("mm_ti").value,bl:mmRead()};let n=0,prev="";ret
 async function mmCopy(){const t=mmPlain();try{await navigator.clipboard.writeText(t);toast(tx("Texten är kopierad","The text is copied"))}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast(tx("Texten är kopierad","The text is copied"))}catch(e2){toast(tx("Kunde inte kopiera","Could not copy"))}a.remove()}}
 const FF={sf:"Fraunces,Georgia,serif",h:"Caveat,cursive",r:"Nunito,system-ui,sans-serif",m:"'DM Mono',ui-monospace,monospace"};
 /* The saved file is a small web page: it opens in any browser and keeps headings, colours, lists and pictures. */
-function mmExport(){const ti=$("mm_ti").value.trim()||tx("Anteckning","Note"),bl=mmRead();let n=0,inList=false,h="";
+function mmExport(){const ti=$("mm_ti").value.trim()||tx("Anteckning","Note"),bl=blFlat(mmRead());let n=0,inList=false,h="";
   const st=b=>`${b.k?`color:${MCOL[b.k]};`:""}${b.f?`font-family:${FF[b.f]};`:""}`;
   bl.forEach(b=>{if(b.t!=="c"){n=0;if(inList){h+="</ul>";inList=false}}
     if(b.t==="p"){if(!b.x.trim())return;const tag=b.s==="h1"?"h2":b.s==="h2"?"h3":"p";h+=`<${tag} style="${st(b)}">${(typeof richHTML==="function"?richHTML(b.x):esc(b.x)).replace(URLRE,u=>`<a href="${u}">${u}</a>`).replace(/\n/g,"<br>")}</${tag}>`}
@@ -146,7 +150,7 @@ $("mm_body").addEventListener("click",e=>{const d=e.target.closest(".mb");if(!d)
     /* Removing a picture or link takes two taps, so it does not happen by mistake. */
     if(!x.classList.contains("arm")){x.classList.add("arm");x.textContent=tx("Ta bort?","Remove?");clearTimeout(x._t);x._t=setTimeout(()=>{x.classList.remove("arm");x.textContent="×"},3000);return}
     d.remove();if(!$("mm_body").children.length)$("mm_body").appendChild(mmBlock({t:"p",x:""}));mmChanged();return}
-  if(e.target.tagName==="IMG"){$("mv_i").src=e.target.src;$("mv").classList.add("on")}});
+  if(e.target.tagName==="IMG"&&!e.target.closest(".mb-i")){$("mv_i").src=e.target.src;$("mv").classList.add("on")}});
 $("mm_body").addEventListener("keydown",e=>{const d=e.target.closest(".mb");if(!d)return;
   if(d.dataset.t==="c"&&e.target.tagName==="INPUT"){
     if(e.key==="Enter"){e.preventDefault();const v=e.target.value,pos=e.target.selectionStart;
